@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.11.1
+
+- `serp.mjs` sends `resolve_poisoned_results`, so DataForSEO returns real organic results in place of `google.com/goto` stand-ins, and the goto warning now applies only to files saved before it. Why: on 29 Nov 2026 acredix.cl read absent on three of three Chile queries without the flag, and PTS #3 and IRL #7 with it, where Search Console had PTS at 4 to 5.
+
 ## 9.11.0
 
 - Start from the business outcome. `context.md` gets an `## Outcome` block (outcome, system of record, counting rule, coverage, capacity, Business Profile) and the current focus a goal above the existing pace and a not-winnable list. New `scripts/check-focus.mjs` fails a review until they exist. Why: Loki's rentals sat in its own database unread while we asked the owner five times for counts.

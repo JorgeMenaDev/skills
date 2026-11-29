@@ -22,7 +22,9 @@ const FEATURE_TYPES = {
   popular_products: "shopping",
 };
 // Over this share of goto-wrapped organic results, a query's positions are unreliable: on Loki's
-// queries (21 Nov 2026) wrapped results put Facebook and Instagram in the top 10.
+// queries (21 Nov 2026) wrapped results put Facebook and Instagram in the top 10. Requests now set
+// resolve_poisoned_results, which fixes this (29 Nov 2026: acredix.cl absent on every query without it,
+// PTS #3 and IRL #7 with it), so the warning applies only to files saved before it (no `resolved`).
 const WRAPPED_LIMIT = 0.3;
 // --gl to DataForSEO location code. Other countries: pass --location (2000 + ISO 3166 numeric code).
 const LOCATIONS = { cl: 2152, gb: 2826, uk: 2826, us: 2840, mx: 2484, es: 2724, ar: 2032, co: 2170, pe: 2604, br: 2076 };
@@ -128,7 +130,7 @@ export function render(saved) {
     const count = organic.filter((result) => hostOf(result.link) === "google.com").length;
     return organic.length > 0 && count / organic.length > WRAPPED_LIMIT ? [`- ${q}: ${count} of ${organic.length} organic results are google.com/goto links.`] : [];
   });
-  if (wrapped.length > 0) out.push("Warning: unreliable positions. Confirm these queries in a clean browser session before they decide anything:", ...wrapped, "");
+  if (!saved.resolved && wrapped.length > 0) out.push("Warning: unreliable positions. Confirm these queries in a clean browser session before they decide anything:", ...wrapped, "");
   for (const { q, response } of saved.results) {
     const organic = Array.isArray(response?.organic) ? [...response.organic].sort((a, b) => a.position - b.position) : [];
     out.push(`## ${q}`, "");
@@ -165,7 +167,7 @@ async function main() {
   const location = Number(argValue("--location") ?? LOCATIONS[gl.toLowerCase()]);
   if (!location) throw new Error(`No location code for --gl ${gl}; pass --location.\n\n${usage()}`);
   const device = argValue("--device") ?? "desktop";
-  const bodies = queries.map((q) => ({ keyword: q, location_code: location, language_code: hl, device, depth: num * pages }));
+  const bodies = queries.map((q) => ({ keyword: q, location_code: location, language_code: hl, device, depth: num * pages, resolve_poisoned_results: true }));
   if (process.argv.includes("--dry-run")) {
     console.log(JSON.stringify({ endpoint: ENDPOINT, bodies }, null, 2));
     return;
@@ -188,7 +190,7 @@ async function main() {
     results.push({ q: body.keyword, response: failed ? { error: failed } : toResults(task.result?.[0]?.items ?? []) });
   }
 
-  const saved = { fetchedAt: new Date().toISOString(), source: "dataforseo", domain, gl, hl, device, num, pages, results };
+  const saved = { fetchedAt: new Date().toISOString(), source: "dataforseo", resolved: true, domain, gl, hl, device, num, pages, results };
   const text = render(saved);
   const out = argValue("--out");
   if (out) {
