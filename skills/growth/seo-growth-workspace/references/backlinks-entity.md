@@ -70,7 +70,7 @@ Competitors' real links in a market like Chile come from a few repeatable routes
 - Coverage of workshops, talks and events the business really took part in. This route usually needs a real event first.
 - Yearly service pieces in national media, when the site holds the best current data (holiday calendars, deadlines, rates).
 - Government and professional lists. Confirm eligibility first, because most are closed to vendors.
-- Agent and MCP directories, when the product has a live server. Link value is untested.
+- Agent and MCP directories, when the product has a live server. Confirm the directory accepts remote/hosted endpoints (not source-repo-only), supports the actual auth/transport, and carries a public link to the site. Link value is untested; log auto-scraped mirrors separately and do not count them as buyer listings.
 
 ## Digital PR And Linkable Assets
 
@@ -99,6 +99,7 @@ Check: Organization/LocalBusiness schema on the homepage; `sameAs`/profile links
 - Record link-live and indexable separately; neither fact implies the other.
 - Do not invent legal entity details, customers, addresses, awards, certifications, or partnerships.
 - Outreach should be specific to the site and reason the link belongs there.
+- Directory contact privacy: directories are scraped by aggregators. Submit only the product brand name, a role email (`press@` or `hola@`), and `/contact`; never submit a personal phone number, home/registered-agent street address, or holding-company LLC name unless the directory legally requires it.
 
 ## Image distribution and rights
 

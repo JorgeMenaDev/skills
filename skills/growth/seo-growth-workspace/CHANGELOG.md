@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.12.0
+
+- New `scripts/seo-diff.mjs` (zero-dep Node 18+): snapshots status, canonical, robots/`noindex`, title, H1, description, JSON-LD `@type` sets, hreflang, internal links, `robots.txt` rules per user agent, sitemap URL count, and same-origin rendered CSS/JS/image assets checked against `robots.txt` (RFC 9309), in both built-HTML (`--dist`) and live (`--urls`) modes. `diff` exits 1 on `Fix now` regressions and never overwrites the baseline automatically. Inspired by `RomeoSEO/seo-change-monitor` (MIT). Why: Acredix's redesign PRs checked built HTML by hand, and `andypartner.com`'s `Disallow: /_next/` quietly blocked `/_next/image` on `/` and `/mcp` (30 Nov 2026 council).
+- `technical-seo.md`: added the `robots.txt` render-resource check (CSS, JS, images — including Next.js `/_next/image` and `assetPrefix`) and the pre/post-release snapshot diff gate for layout or template changes.
+- `ai-search-visibility.md`: factual-accuracy checks now ground claims against a dated brand/pricing fact set in `context.md`, separate `cited-source` errors (fix owned stale pages first) from `uncited-model-memory`, and keep `data.md` updated with `seo-diff.mjs`.
+- `backlinks-entity.md`: added directory contact-privacy rules (brand name, role email, `/contact`; no personal phone, home address, or holding LLC) and hosted MCP directory checks (verify remote-endpoint support and a direct site link).
+
 ## 9.11.1
 
 - `serp.mjs` sends `resolve_poisoned_results`, so DataForSEO returns real organic results in place of `google.com/goto` stand-ins, and the goto warning now applies only to files saved before it. Why: on 29 Nov 2026 acredix.cl read absent on three of three Chile queries without the flag, and PTS #3 and IRL #7 with it, where Search Console had PTS at 4 to 5.

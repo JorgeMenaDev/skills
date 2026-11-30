@@ -7,6 +7,7 @@ Use for `defect` candidates, technical bets and the first crawl during setup. Fo
 | Area              | Check                                                                                    | Evidence                           |
 | ----------------- | ---------------------------------------------------------------------------------------- | ---------------------------------- |
 | Indexability      | `robots.txt`, `sitemap.xml`, no accidental `noindex`, status codes                       | URLs, status codes, file paths     |
+| Render resources  | `robots.txt` leaves CSS, JS and public images crawlable (check `/_next/`, `/_next/image` and any `assetPrefix` on Next.js) | asset URLs in HTML tested against `robots.txt` rules |
 | Redirects         | max 1 hop; no chains; no soft-404s (thin pages returning 200 that should 404/410)        | full redirect chain per URL        |
 | Metadata          | title, description, canonical, Open Graph/Twitter, `metadataBase` for Next.js            | rendered head or source            |
 | Schema            | Organization/WebSite/SoftwareApplication/Product/LocalBusiness/Article as applicable; FAQ only for visible FAQs | JSON-LD types and validation notes |
@@ -57,6 +58,7 @@ Diff `curl` output against the rendered DOM for key pages: headings, money copy,
 - For Next.js, prefer framework files such as `app/robots.ts`, `app/sitemap.ts`, layout metadata, and JSON-LD components.
 - After adding public routes, update sitemap generation.
 - After CTA/UI changes, verify desktop and at least one mobile viewport.
+- When a PR changes a shared layout, template, `robots.txt`, redirect or canonical rule, run `scripts/seo-diff.mjs` against the committed baseline (built `dist/` or live URLs); fail on `Fix now` regressions and re-baseline only deliberately after review.
 - Keep user-facing copy in the target project's language and market.
 
 ## Live Verification Gates
