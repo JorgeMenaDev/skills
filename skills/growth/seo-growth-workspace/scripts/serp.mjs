@@ -21,7 +21,7 @@ const FEATURE_TYPES = {
   shopping: "shopping",
   popular_products: "shopping",
 };
-// Over this share of goto-wrapped organic results, a query's positions are unreliable: on Loki's
+// Over this share of goto-wrapped organic results, a query's positions are unreliable: on a regional rental client's
 // queries (21 Nov 2026) wrapped results put Facebook and Instagram in the top 10. Requests now set
 // resolve_poisoned_results, which fixes this (29 Nov 2026: acredix.cl absent on every query without it,
 // PTS #3 and IRL #7 with it), so the warning applies only to files saved before it (no `resolved`).

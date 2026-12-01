@@ -14,9 +14,9 @@ import sys
 import urllib.parse
 import urllib.request
 
-ACCOUNT = os.environ.get("R2_EVIDENCE_ACCOUNT", "c89fa678a8b9c2955ce4ab7cd3f32366")
+ACCOUNT = os.environ.get("R2_EVIDENCE_ACCOUNT", "")
 BUCKET = os.environ.get("R2_EVIDENCE_BUCKET", "evidence")
-PUBLIC = os.environ.get("R2_EVIDENCE_PUBLIC", "https://pub-552a8933f14c4c9ba4a0c7e6b429ebd8.r2.dev")
+PUBLIC = os.environ.get("R2_EVIDENCE_PUBLIC", "").rstrip("/")
 INLINE = {"image/png", "image/jpeg", "image/gif", "image/webp"}
 
 
@@ -39,8 +39,8 @@ def main() -> int:
     parser.add_argument("--prefix", required=True, help="folder in the bucket, e.g. arketix-control/188")
     args = parser.parse_args()
     token = os.environ.get("R2_EVIDENCE_TOKEN")
-    if not token:
-        print("R2_EVIDENCE_TOKEN is not set: ask whoever runs this session for the evidence upload token.", file=sys.stderr)
+    if not token or not ACCOUNT or not PUBLIC:
+        print("Set R2_EVIDENCE_TOKEN, R2_EVIDENCE_ACCOUNT, and R2_EVIDENCE_PUBLIC (plus optional R2_EVIDENCE_BUCKET).", file=sys.stderr)
         return 2
     for path in args.files:
         print(upload(path, args.prefix, token))

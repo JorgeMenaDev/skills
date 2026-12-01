@@ -4,7 +4,7 @@
 
 Agent skills I use for SEO, growth, and agent-operations work that needs evidence, execution, verification, and memory — not one-shot audits or slide-deck recommendations.
 
-Real growth work is hard. One-shot prompts produce generic checklists. Framework-heavy workflows try to own the process, but they often bury the business context and make it hard to tell what actually shipped. These skills stay small, composable, and adaptable. They work with any model. Hack around with them. Make them your own.
+Real growth work is hard. One-shot prompts produce generic checklists. Framework-heavy workflows try to own the process, but they often bury the business context and make it hard to tell what actually shipped. These skills stay small, composable, and adaptable across Claude Code, Codex, Cursor, and T3 Code. Hack around with them. Make them your own.
 
 ## Quickstart (30-second setup)
 
@@ -40,7 +40,7 @@ npx skills@latest add JorgeMenaDev/skills --skill counsel
 
 ### `council`
 
-Three delegates from three providers (Claude Opus, GPT Sol, Grok) review or advise in parallel, score the work out of 10, and re-review after fixes until all are satisfied. The chair keeps scope tight. In T3 Code it dispatches with `delegate_task`.
+Three delegates from three providers review or advise in parallel, score the work out of 10, and re-review after fixes until all are satisfied (use `council` for multi-provider scored reviews; use `counsel` for a two-vendor adversarial critique of one architecture proposal). The chair keeps scope tight. In T3 Code it dispatches with `delegate_task`.
 
 ```bash
 npx skills@latest add JorgeMenaDev/skills --skill council
@@ -151,7 +151,7 @@ I built these skills to fix failure modes I keep seeing in AI growth and agent-o
 
 ### Summary
 
-Growth fundamentals matter more than ever: context before advice, memory between sessions, proof before "done," and one focus at a time. These skills condense that into repeatable operating loops for SEO work, plan tracking, autonomous shipping, and production incidents.
+Growth fundamentals matter more than ever: context before advice, memory between sessions, proof before "done," and one focus at a time. These skills condense that into repeatable operating loops for SEO work, plan tracking, multi-provider reviews, and autonomous shipping.
 
 ## Reference
 
@@ -189,19 +189,7 @@ Invocation is declared in each skill. Crew is user-invoked: run `/crew` explicit
 ### DevOps
 
 - **[shiploop](./skills/devops/shiploop/SKILL.md)** — Turn a plan, fix, or feature into an unattended shipping run: GitHub issue ledger, dependency-gated phases, gated PRs, review evidence, optional worker adapters.
-- ~~**fixloop**~~ — deprecated 2026-07-05 ([history](./deprecated/fixloop/SKILL.md)): incident debugging now = Sentry evidence + `STACK.md` handles (Matias profile) + the `diagnosing-bugs` skill (github.com/mattpocock/skills) + per-repo `AGENTS.md` debugging notes.
 
 ## Documentation and templates
 
 See [docs](./docs/README.md) for reusable engineering guidance, including an [AGENTS.md template](./docs/AGENTS.md) you can adapt for your repository, and [prompts](./docs/prompts/) you can reuse.
-
-## Maintainer Notes
-
-`cursor-subagent` source lives in `skills/software-development/cursor-subagent/`. Update it there first, bump `version:` in `SKILL.md`, commit and push `JorgeMenaDev/skills`, then update consumers such as Matias with:
-
-```bash
-cd ~/.hermes/profiles/matias
-npx skills@latest update cursor-subagent -p -y
-```
-
-Public page: https://www.skills.sh/jorgemenadev/skills/cursor-subagent

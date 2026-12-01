@@ -70,13 +70,11 @@ keep scope limited.
 
 ## Members
 
-Unless the user names others, the council is these three, all at high effort (Jorge, 4 Nov 2026; Gemini since 24 Nov 2026):
+Pick one flagship model from each of three providers at high reasoning effort, unless the user names specific members. Example T3 Code configuration:
 
 - Claude Opus 5.5: `{providerInstanceId: "claudePool", model: "claude-opus-5-5", options: {effort: "high"}}`
-- GPT-6.2 Sol: `{providerInstanceId: "codex", model: "gpt-6.2-sol", options: {reasoningEffort: "high"}}`. GPT is for review and research only.
-- Gemini 4 Neon through Antigravity: `{providerInstanceId: "antigravity", model: "gemini-4-neon", options: {thought_level: "high"}}`. Antigravity names this option `thought_level`. Gemini never runs through Cursor (Jorge, 24 Nov 2026: replaces Grok 4.7).
-
-Claude members run on the Claude pool (`claudePool`), never Claude direct, so they share the pool's account routing (Jorge, 11 Nov 2026).
+- GPT-6.2 Sol: `{providerInstanceId: "codex", model: "gpt-6.2-sol", options: {reasoningEffort: "high"}}`
+- Gemini 4 Neon: `{providerInstanceId: "antigravity", model: "gemini-4-neon", options: {thought_level: "high"}}`
 
 ## Dispatch in T3 Code
 
@@ -84,4 +82,4 @@ Claude members run on the Claude pool (`claudePool`), never Claude direct, so th
 
 ## Record
 
-The `## Council review` table goes in the PR description. A decision the user takes on the council's advice goes in the PR's `## Decisions` section. In the Matias repo, also add a line to vault `context/second-opinions.md` with what the council caught.
+The `## Council review` table goes in the PR description. A decision the user takes on the council's advice goes in the PR's `## Decisions` section. Optionally append a one-line summary of what the council caught to your workspace's decision log.

@@ -13,7 +13,7 @@ Read `context.md`, `strategy.md`, `bets.md`, the newest review and `research.md`
 3. Local surfaces: Maps, reviews and listings. A business with a Google Business Profile starts with [local-seo-gbp.md](local-seo-gbp.md).
 4. The site and organic search.
 
-Work on a lower rung needs a recorded reason the rungs above are not the limit. Rungs 1 and 2 are owner and [conversion.md](conversion.md) work: name them in the focus and prepare what the mandate allows. Why: Urban Cleaning's 16 to 20 articles earned about one Google click while Maps and reviews decided its market, and Loki's rentals sat unread in its own database while we asked the owner five times for counts (re-plans, 21 Nov 2026).
+Work on a lower rung needs a recorded reason the rungs above are not the limit. Rungs 1 and 2 are owner and [conversion.md](conversion.md) work: name them in the focus and prepare what the mandate allows. Why: a local cleaning business's 16 to 20 articles earned about one Google click while Maps and reviews decided its market, and a regional rental business's bookings sat unread in its own database while we asked the owner five times for counts.
 
 Inspect pending work, queued content and every open `package` or `evidence request` before adding anything. Resolve stale status from delivery evidence. At most three **unshipped** bets may be open; live bets awaiting results leave those slots free. Advance an existing bet that serves the same customer job instead of opening another. If no v8 review has read `archive/v7/backlog.md`, read its open rows once as candidates.
 
@@ -38,7 +38,7 @@ node "$SKILL_DIR/scripts/gsc-fetch.mjs" --site <property> --start <d> --end <d> 
 
 Choose `won`, `lost`, `killed` or `extended` against the recorded success/kill rule. Extension is allowed once for incomplete data, with a new date. Move resolved bets to Closed with evidence, the prediction that held or failed, and the next changed choice. Record delivery correctness and search or business outcomes as separate results; a working redirect proves delivery only.
 
-Before a check date, verify delivery or leading signals when they could change a decision. While a bet's search data matures, continue independent discovery, preparation and execution within capacity. To defer work for interference, name the overlapping page, query intent or outcome path, then sequence the changes or measure them together. A freeze holds a conversion fix on a money page for at most 28 days and is never extended; then the fix ships and both are measured together. Why: Loki's homepage redesign sat frozen for 46 days behind readouts. Explicit owner freezes still govern.
+Before a check date, verify delivery or leading signals when they could change a decision. While a bet's search data matures, continue independent discovery, preparation and execution within capacity. To defer work for interference, name the overlapping page, query intent or outcome path, then sequence the changes or measure them together. A freeze holds a conversion fix on a money page for at most 28 days and is never extended; then the fix ships and both are measured together. Why: one client's homepage redesign sat frozen for 46 days behind readouts. Explicit owner freezes still govern.
 
 ## 3. Discover outside the current footprint
 
