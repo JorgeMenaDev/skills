@@ -172,6 +172,7 @@ Invocation is declared in each skill. Crew is user-invoked: run `/crew` explicit
 
 ### Software Development
 
+- **[mcp-design](./skills/software-development/mcp-design/SKILL.md)** — Design and review MCP servers against real agent tasks, from sign-in through tool selection and recovery.
 - **[mobile-monorepo-ios](./skills/software-development/mobile-monorepo-ios/SKILL.md)** — Build, debug, and release Expo/React Native, native iOS, native Android, or bounded hybrid mobile work through explicit architecture, release-system, device, and distribution proof contracts.
 - **[design-system-keeper](./skills/software-development/design-system-keeper/SKILL.md)** — Extract, encode, and enforce a repo's real design system as an agent-readable canon (v0 Design Systems 2.0 shape): sourced rules, a primitive index, verify-against-source builds, and a drift backlog instead of memory-built lookalikes.
 - **[cursor-subagent](./skills/software-development/cursor-subagent/SKILL.md)** — Cursor sidecar delegation for explicit Cursor/Grok exploration, review, or isolated implementation.

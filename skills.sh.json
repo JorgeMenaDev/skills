@@ -28,6 +28,7 @@
       "title": "Software Development",
       "description": "Skills for sidecar delegation, planning, tracking, fork maintenance, design-system enforcement, mobile iOS delivery, pull requests that ship safely, and shipping multi-step work across repos.",
       "skills": [
+        "mcp-design",
         "cursor-subagent",
         "work-tracking",
         "sync-github-fork",
