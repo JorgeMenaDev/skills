@@ -14,7 +14,7 @@ function usage() {
   return `Usage:
   GSC_CREDENTIALS_DIR=~/creds/acme-gsc node gsc-fetch.mjs --site sc-domain:example.com \\
       --start 2026-01-01 --end 2026-03-31 [--dimensions query,page] [--filter page:contains:/blog/] \\
-      [--data-state final|all] [--output gsc.json] [--max-rows ${DEFAULT_MAX_ROWS}]
+      [--data-state final|all] [--scope overall|generativeAi] [--output gsc.json] [--max-rows ${DEFAULT_MAX_ROWS}]
 
 --site accepts both GSC property forms: sc-domain:example.com (domain property) and
 https://example.com/ (URL-prefix property). The wrong form for the verified property yields a 403.
@@ -24,6 +24,9 @@ https://example.com/ (URL-prefix property). The wrong form for the verified prop
 --filter      dimension:operator:expression, repeatable (all filters must match).
               Operators: ${OPERATORS.join(", ")}.
 --data-state  final (default, settled data) or all (includes fresh, still-changing days).
+--scope       overall (default) or generativeAi: clicks and impressions from AI Overviews and AI Mode
+              only (API since 9 Dec 2026, data from 18 May 2026). No position; query and
+              searchAppearance cannot be dimensions in this scope (Google answers 400).
 
 Search Console returns top rows, not a guaranteed complete dataset, and withholds
 anonymized queries. Pages through results (25,000 rows per request) until complete or
@@ -174,7 +177,7 @@ export function parseFilter(value) {
 }
 
 // Fetches every row for one request shape, paging with startRow.
-export async function queryAll({ site, startDate, endDate, dimensions = [], filters = [], dataState = "final", token, maxRows = DEFAULT_MAX_ROWS }) {
+export async function queryAll({ site, startDate, endDate, dimensions = [], filters = [], dataState = "final", scope = "overall", token, maxRows = DEFAULT_MAX_ROWS }) {
   const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
   const rows = [];
   let startRow = 0;
@@ -184,6 +187,7 @@ export async function queryAll({ site, startDate, endDate, dimensions = [], filt
   while (rows.length < maxRows) {
     const rowLimit = Math.min(PAGE_SIZE, maxRows - rows.length);
     const body = { startDate, endDate, dimensions, rowLimit, startRow, dataState };
+    if (scope !== "overall") body.scope = scope;
     if (filters.length > 0) body.dimensionFilterGroups = [{ groupType: "and", filters }];
     const response = await fetch(endpoint, {
       method: "POST",
@@ -200,7 +204,7 @@ export async function queryAll({ site, startDate, endDate, dimensions = [], filt
     capped = rows.length >= maxRows;
   }
 
-  return { site, startDate, endDate, dimensions, filters, dataState, responseAggregationType, capped, rows };
+  return { site, startDate, endDate, dimensions, filters, dataState, scope, responseAggregationType, capped, rows };
 }
 
 async function main() {
@@ -217,11 +221,16 @@ async function main() {
   const filters = argValues("--filter").map(parseFilter);
   const dataState = argValue("--data-state") ?? "final";
   if (!["final", "all"].includes(dataState)) throw new Error("--data-state must be final or all");
+  const scope = argValue("--scope") ?? "overall";
+  if (!["overall", "generativeAi"].includes(scope)) throw new Error("--scope must be overall or generativeAi");
+  if (scope === "generativeAi" && dimensions.some((d) => ["query", "searchAppearance"].includes(d))) {
+    throw new Error("--scope generativeAi cannot group by query or searchAppearance: use date, page, country or device");
+  }
   const maxRows = Number(argValue("--max-rows") ?? DEFAULT_MAX_ROWS);
   if (!Number.isInteger(maxRows) || maxRows < 1) throw new Error("--max-rows must be a positive integer");
 
   const token = await getAccessToken(argValue("--credentials-dir") ?? process.env.GSC_CREDENTIALS_DIR);
-  const result = await queryAll({ site, startDate, endDate, dimensions, filters, dataState, token, maxRows });
+  const result = await queryAll({ site, startDate, endDate, dimensions, filters, dataState, scope, token, maxRows });
   if (result.capped) {
     console.error(`Note: stopped at --max-rows (${maxRows}); more rows may exist. Narrow the range or raise the cap.`);
   }
