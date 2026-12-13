@@ -3,6 +3,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { extractPageSignals, parseSitemap } from "./seo-diff.mjs";
 import { getAccessToken, queryAll } from "./gsc-fetch.mjs";
 
 const DEFAULT_DAYS = 28;
@@ -39,7 +40,7 @@ non-brand queries with demand, countries, and optional live URL checks.
 --page-evidence    Dated URL fit and outcomes for --opportunities (see search-console.md).
 --urls             Comma-separated URLs to live-check: status, redirect target, canonical, robots.
 --out              Path prefix: writes <prefix>.json (raw rows) and <prefix>.md (the pack).
---from-raw         Recompute a pack from a saved <prefix>.json without network access.
+--from-raw         Replay a saved pack offline unless --urls requests fresh checks.
 
 Search Console withholds anonymized queries, so query-row totals undercount; the pack
 prints the coverage share instead of hiding it. Auth: see gsc-fetch.mjs --help.`;
@@ -388,6 +389,10 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
 
   const lanesNow = laneStats(current.pages.rows, host, windows.days);
   const lanesBefore = laneStats(previous.pages.rows, host, windows.days);
+  const lanes = [...new Set([...lanesNow.keys(), ...lanesBefore.keys()])];
+  const incomplete = (pages) => pages.capped || !pages.rows.length;
+  const count = (value, pages) => value == null && incomplete(pages) ? "unknown" : num(value ?? 0);
+  const quiet = lanes.filter((lane) => !lanesNow.has(lane));
   out.push("## Lanes");
   out.push("");
   out.push("URLs with at least one impression, grouped by path. Clicks per URL are normalised to 30 days.");
@@ -395,18 +400,25 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
   out.push(
     table(
       ["Lane", "URLs", "Clicks", "Previous clicks", "Impressions", "Clicks per URL per month"],
-      [...lanesNow.entries()]
-        .sort((a, b) => b[1].clicks - a[1].clicks || b[1].impressions - a[1].impressions)
-        .map(([lane, entry]) => [
+      lanes.map((lane) => [lane, lanesNow.get(lane), lanesBefore.get(lane)])
+        .sort(([, a], [, b]) => (b?.clicks ?? -1) - (a?.clicks ?? -1) || (b?.impressions ?? 0) - (a?.impressions ?? 0))
+        .map(([lane, entry, prior]) => [
           lane,
-          num(entry.urls),
-          num(entry.clicks),
-          num(lanesBefore.get(lane)?.clicks ?? 0),
-          num(entry.impressions),
-          entry.clicksPerUrlMonth.toFixed(2),
+          count(entry?.urls, current.pages),
+          count(entry?.clicks, current.pages),
+          count(prior?.clicks, previous.pages),
+          count(entry?.impressions, current.pages),
+          entry ? entry.clicksPerUrlMonth.toFixed(2) : "—",
         ]),
     ),
   );
+
+  if (quiet.length) {
+    out.push(`No current page rows for ${quiet.join(", ")}. Counts describe exported rows. Verify the loss before acting.`, "");
+  }
+  if (incomplete(current.pages) || incomplete(previous.pages)) {
+    out.push("Incomplete page coverage. Observed counts are lower bounds. Lane losses need a scoped check.", "");
+  }
 
   const previousPages = new Map(previous.pages.rows.map((row) => [row.keys[0], row]));
   const currentPages = new Map(current.pages.rows.map((row) => [row.keys[0], row]));
@@ -419,13 +431,14 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
         .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions)
         .slice(0, 15)
         .map((row) => {
-          const before = previousPages.get(row.keys[0])?.clicks ?? 0;
-          return [pathOf(row.keys[0], host), num(row.clicks), num(before), delta(row.clicks, before), num(row.impressions), pos(row.position)];
+          const before = previousPages.get(row.keys[0])?.clicks;
+          const change = before == null && incomplete(previous.pages) ? "—" : delta(row.clicks, before ?? 0);
+          return [pathOf(row.keys[0], host), num(row.clicks), count(before, previous.pages), change, num(row.impressions), pos(row.position)];
         }),
     ),
   );
 
-  out.push("## Pages losing clicks");
+  out.push(incomplete(current.pages) ? "## Pages to recheck (incomplete coverage)" : "## Pages losing clicks");
   out.push("");
   out.push(
     table(
@@ -439,7 +452,7 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
         .slice(0, 10)
         .map((row) => {
           const nowRow = currentPages.get(row.keys[0]);
-          return [pathOf(row.keys[0], host), num(nowRow?.clicks ?? 0), num(row.clicks), num(nowRow?.impressions ?? 0), num(row.impressions)];
+          return [pathOf(row.keys[0], host), count(nowRow?.clicks, current.pages), num(row.clicks), count(nowRow?.impressions, current.pages), num(row.impressions)];
         }),
     ),
   );
@@ -499,6 +512,9 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
     ),
   );
 
+  if (raw.history && !liveChecks.length) {
+    out.push("Live checks not run. Verify required URLs before completing a review.", "");
+  }
   if (liveChecks.length > 0) {
     out.push("## Live checks");
     out.push("");
@@ -515,21 +531,25 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
 
 async function liveCheck(url) {
   try {
-    const response = await fetch(url, { redirect: "manual", headers: { "user-agent": "Mozilla/5.0 (compatible; seo-growth-workspace)" } });
+    const response = await fetch(url, { redirect: "manual", signal: AbortSignal.timeout(15000), headers: { "user-agent": "Mozilla/5.0 (compatible; seo-growth-workspace)" } });
     const location = response.headers.get("location") ?? "";
     const headerRobots = response.headers.get("x-robots-tag") ?? "";
     if (response.status !== 200) {
       return { url, status: response.status, target: location, robots: headerRobots, verdict: [301, 308].includes(response.status) ? "permanent redirect" : [302, 303, 307].includes(response.status) ? "temporary redirect" : "check" };
     }
-    const html = await response.text();
-    const canonical = /<link[^>]+rel=["']canonical["'][^>]*>/i.exec(html)?.[0];
-    const canonicalHref = canonical ? /href=["']([^"']+)["']/i.exec(canonical)?.[1] ?? "" : "";
-    const metaRobots = /<meta[^>]+name=["']robots["'][^>]*>/i.exec(html)?.[0];
-    const robots = [headerRobots, metaRobots ? /content=["']([^"']+)["']/i.exec(metaRobots)?.[1] ?? "" : ""].filter(Boolean).join("; ");
-    const noindex = /noindex/i.test(robots);
-    const selfCanonical = canonicalHref === "" || canonicalHref.replace(/\/$/, "") === url.replace(/\/$/, "");
-    const plainText = !/html/i.test(response.headers.get("content-type") ?? "html");
-    return { url, status: 200, target: canonicalHref, robots, verdict: noindex || (!selfCanonical && !plainText) ? "check" : "ok" };
+    const body = await response.text();
+    const { pathname, href } = new URL(url);
+    if (pathname === "/robots.txt" || pathname.endsWith(".xml")) {
+      const valid = pathname === "/robots.txt"
+        ? /^(?:user-agent|sitemap)\s*:/im.test(body) && !/<html\b/i.test(body)
+        : parseSitemap(body)?.urls.length;
+      return { url, status: 200, target: "", robots: headerRobots, verdict: valid ? "ok" : "check" };
+    }
+    const page = extractPageSignals(body, href, 200, headerRobots);
+    const robots = [headerRobots, page.robots].filter(Boolean).join("; ");
+    const html = /html/i.test(response.headers.get("content-type") ?? "html");
+    const ok = html && !page.noindex && page.canonical === href;
+    return { url, status: 200, target: page.canonical ?? "missing or ambiguous", robots, verdict: ok ? "ok" : "check" };
   } catch (error) {
     return { url, status: "error", target: "", robots: "", verdict: `fetch failed: ${error.message}` };
   }

@@ -4,7 +4,9 @@ The weekly growth cycle: diagnose the business constraint, discover demand, choo
 
 ## 1. Establish the focus
 
-Read `context.md`, `strategy.md`, `bets.md`, the newest review and `research.md`. Run `node "$SKILL_DIR/scripts/check-focus.mjs" "$SITE_WORKSPACE"` and fill what it names from owner decisions and the outcome's system of record before choosing anything. Reconcile the current focus in [setup.md](setup.md) with the latest owner decisions. A candidate outside the mandate, on the not-winnable list or contrary to an owner decision is rejected, citing that decision.
+Read `context.md`, the first Current focus in `strategy.md`, `bets.md`, the latest review and `research.md`. Read current owner decisions and release evidence outside the workspace too. Check for an existing review this week, queued work and pending delivery before repeating research. Resume the existing record on a retry.
+
+Run `node "$SKILL_DIR/scripts/check-focus.mjs" "$SITE_WORKSPACE" --require-sources` and follow [Decision sources](setup.md#decision-sources). Compare the actual audience, markets, offer, exclusions, approvals and launch gates. Record the dated source and any change. An approved direction may justify measuring an existing page while a release or submission remains gated. Hold disputed work until resolved. Continue independent checks. In read-only reviews, report the proposed reconciliation and leave the snapshot unchanged.
 
 **Constraint ladder.** Name the constraint as the first rung that limits outcomes, checked in this order:
 
@@ -31,6 +33,8 @@ Replay the pack with [dated page evidence](search-console.md#weekly-opportunitie
 
 Credentials and property come from `context.md` or the hub registry. Give each live check a verdict. A failed check on a page that should be up, lost canonical or unexpected `noindex` becomes the first candidate and sets run status `alerted`. So does a lane with at least 10 previous-window clicks that loses more than half. For a traffic-drop request, diagnose it with [search-console.md](search-console.md) first.
 
+Check the live table actually contains the required URLs. For HTML expect one active self-canonical in the head and no applicable noindex. Verify robots and sitemap content, redirects, resources and pending release crawls separately. A fetch or coverage gap cannot clear an alert. Compare every lane present in either window. When a lane disappears or either export is incomplete, verify the same group over both windows with a scoped page filter before declaring a loss. Keep missing evidence unknown.
+
 For due bets, compare their metric over equal before/after windows using final data only. For query-to-page evidence:
 
 ```bash
@@ -43,6 +47,8 @@ Choose `won`, `lost`, `killed` or `extended` against the recorded success/kill r
 Before a check date, verify delivery or leading signals when they could change a decision. While a bet's search data matures, continue independent discovery, preparation and execution within capacity. To defer work for interference, name the overlapping page, query intent or outcome path, then sequence the changes or measure them together. A freeze holds a conversion fix on a money page for at most 28 days and is never extended; then the fix ships and both are measured together. Why: one client's homepage redesign sat frozen for 46 days behind readouts. Explicit owner freezes still govern.
 
 ## 3. Discover outside the current footprint
+
+Before comparing candidates, follow [coverage.md](coverage.md) for the chosen scope. A material change of positioning or release reopens affected areas even without an active bet. Check the most consequential gap within the site's budget. Respect maintenance, pauses and separate approval gates in both scopes.
 
 Monthly, or when the focus changes or a bet needs it, an active growth review adds a bounded outside-demand check: evidence from beyond the site's own Search Console. Weekly runs reuse the last one. Reuse relevant research under 30 days old, naming the outside source and what it changes this cycle. Sources: real buyer questions and objections, live results, competitor page types, market or language demand, tools people use and earned distribution opportunities. [competitor-profiling.md](competitor-profiling.md) sizes this check; a full profile is for when its extra evidence can change a bet.
 
@@ -103,7 +109,9 @@ Keep bets short; detail belongs in the report or existing engine revision:
 
 Status moves `proposed → approved → live → won | lost | killed`. Approval comes from the owner or the site's approval boundary. Record that basis and reuse granted authority.
 
-A weekly run that opens and resolves no bet writes one screen in `reports/review-YYYY-MM-DD.md`: outcomes against the goal, any flag, and the next move. A run that chooses or resolves a bet, and at least one run a month, writes these sections:
+On the first eligible weekly run each month, close the previous calendar month for this site using [scoreboard.md](scoreboard.md). Require final data through month end. Resume missing sections on retries, reuse a complete report and record any deferral with the next eligible date. Keep a link in the review. Skip the close for a narrow diagnostic.
+
+A routine weekly run that opens and resolves no bet writes one screen in `reports/review-YYYY-MM-DD.md`: outcomes against the goal, any flag, and the next move. An expanded review, a run that chooses or resolves a bet and the monthly close include these sections:
 
 - **Your next SEO move:** at most three bullets: each chosen bet's finished state, and the next actor, action or owner decision, including any proposed boundary line.
 - **Focus and numbers:** current business constraint, 28 days vs previous 28, qualified outcomes or unknown, non-brand query-row coverage, lane calls.
