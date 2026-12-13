@@ -6,7 +6,17 @@ Use for `authority` candidates that involve AI answers, for bets that aim at AI 
 
 No special markup tricks exist for Google AI surfaces: AI Overviews and AI Mode use core Search systems, and Google says no AI-specific markup or files are required. This workflow is about access, extractability, and honest measurement, not a scoring model, preferred word count, or visibility forecast. For Google this is still SEO: crawlable helpful content, clear entities and visible proof. `llms.txt`, chunking and "AEO/GEO" tactics are unproven; label them so and never make them a gate.
 
-For Microsoft surfaces, start from the Bing Webmaster Tools AI Performance export (limits in [data.md](data.md)). Save the CSV under `.seo/reports/data/` and label it **observed**, with its date range. It observes citations only: mentions and recommendations, and every other engine, still need the observation panel below. A run with no saved export notes the missing export; it is never zero. A grounding query whose cited page only loosely answers it is a `gap` candidate in the review.
+## Before a change
+
+Save a dated baseline in the site's report. Record the property, final window, source, filters, coverage gaps and next outcome check. Repeat on comparable dates. Use available reports first. Leave a missing source unknown and continue without enrolling a business, adding a tracker or changing settings.
+
+- **Google.** [Archive daily totals](search-console.md#preserve-history) for both scopes at the first baseline and append each closed month at scoreboard time. Use the pack's AI subset of overall clicks. For affected URLs, run `gsc-fetch.mjs --scope generativeAi --dimensions page` for the same dates. Keep property totals separate from page sums. In [Insights](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights), save a relevant query group's displayed impression-share range when available. Its denominator is AI responses in that group. It measures how often a response linked to the property. Multiple properties can appear together.
+- **Bing.** Save the AI Performance export under `reports/data/` ([limits](data.md)). Check [Topics Portfolio](https://blogs.bing.com/webmaster/2026/10/introducing-topics-portfolio-beta-in-ai-performance/) when available. Record a relevant Opportunity Query, topic and displayed citation range. These are retrieval phrases where others appear. Validate buyer intent and existing coverage before proposing a gap. They reveal neither the user's prompt nor a specific competing answer.
+- **ChatGPT.** For an existing verified [Business Hub](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt) profile, record its type, reported mentions and website clicks separately. Online mentions can include links, citations or shopping offers. Keep this metric apart from observed brand names in the panel.
+- **Clarity.** If [Citations](https://clarity.microsoft.com/ai-visibility/citations) is available, preserve its stated coverage, comparison set and date alongside any share. Keep provider counts separate because sources may overlap.
+- **Visits and outcomes.** Use the existing analytics system. In GA4 check the [AI Assistant channel](https://support.google.com/analytics/answer/9164320) first. Otherwise count distinct landing sessions by exact assistant referrer host, falling back to a known entry campaign source when the referrer is missing or direct. Report tag-only counts, host and test exclusions, and sessions reaching the site's next step. Keep untagged direct traffic unattributed. A click toward signup is only an intermediate step. Report verified outcomes separately using the site's attribution rules.
+
+Use the panel below for answer wording, recommendations and citation evidence. A measurement-only update can stop here.
 
 Index backing matters, but engines may combine their own crawlers, partner indexes, and user-triggered fetches. Treat a missing direct-crawler path as reduced eligibility, not proof that a URL can never surface through another source.
 
@@ -109,9 +119,9 @@ Login-gated, unavailable, rate-limited, or manually sampled sources are limited 
 
 ## 5. Monthly spot-check
 
-Re-run the maintained prompt set at most monthly, when a review needs it. Log each run to `.seo/reports/ai-visibility-YYYY-MM-DD.md` and compare like-for-like rows. Track assistant referrals in analytics where observable; citation captures remain dated samples. Standard GSC Performance can include AI-surface activity but cannot establish AI causality. Search Console's Generative AI report gives AI Overview and AI Mode impressions by page and day in the UI (`references/search-console.md`).
+Re-run the maintained prompt set at most monthly, when a review needs it. Log each run to `.seo/reports/ai-visibility-YYYY-MM-DD.md` and compare like-for-like rows. Track assistant referrals in analytics where observable; citation captures remain dated samples. Standard GSC Performance can include AI-surface activity but cannot establish AI causality. Use [Search Console](search-console.md) for scoped Google clicks and impressions.
 
-## Exit criteria
+## Exit criteria for a panel review
 
 - Crawler allow/block decision recorded in `.seo/strategy.md`.
 - Dated observation rows and maintained prompt set saved to `.seo/reports/ai-visibility-YYYY-MM-DD.md`.

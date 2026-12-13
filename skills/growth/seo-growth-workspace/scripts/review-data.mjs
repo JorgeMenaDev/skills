@@ -26,7 +26,7 @@ function usage() {
 
 Builds the data pack a review or scoreboard starts from: the current window against the
 previous window of equal length (or a calendar month against the month before).
-Sections: totals and brand split, lanes (URL groups), top pages, pages losing clicks,
+Sections: totals, Google AI subset and brand split, lanes (URL groups), top pages, pages losing clicks,
 non-brand queries with demand, countries, and optional live URL checks.
 
 --brand            Comma-separated brand terms (case-insensitive substring). Required
@@ -88,15 +88,22 @@ async function fetchRaw({ site, windows, credentialsDir }) {
   const token = await getAccessToken(credentialsDir);
   const raw = { site, windows, current: {}, previous: {} };
   for (const period of ["current", "previous"]) {
+    const { start, end } = windows[period];
+    const request = { site, startDate: start, endDate: end, token };
     for (const [name, dimensions] of Object.entries(SHAPES)) {
-      const result = await queryAll({
-        site,
-        startDate: windows[period].start,
-        endDate: windows[period].end,
-        dimensions,
-        token,
-      });
+      const result = await queryAll({ ...request, dimensions });
       raw[period][name] = { rows: result.rows, capped: result.capped };
+    }
+    // Google has no AI history before this date. Never compare a partial window to a full one.
+    if (start < "2026-05-18") {
+      raw[period].generativeAi = { unavailable: "outside full history" };
+      continue;
+    }
+    try {
+      const { rows } = await queryAll({ ...request, scope: "generativeAi" });
+      raw[period].generativeAi = rows.length ? { rows } : { unavailable: "no rows" };
+    } catch {
+      raw[period].generativeAi = { unavailable: "request failed" };
     }
   }
   return raw;
@@ -258,6 +265,20 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
       ],
     ),
   );
+
+  if (current.generativeAi || previous.generativeAi) {
+    const ai = (period) => {
+      const row = period.generativeAi?.rows?.[0];
+      if (!row) return [`Unknown (${period.generativeAi?.unavailable ?? "not collected"})`, "—", "—"];
+      const clicks = period.totals.rows[0]?.clicks;
+      return [num(row.clicks), num(row.impressions), clicks > 0 ? pct(row.clicks / clicks) : "—"];
+    };
+    out.push("## Google AI Overviews and AI Mode (included in totals)", "");
+    out.push(table(
+      ["Window", "AI clicks", "AI impressions", "Share of property clicks"],
+      [["Current", ...ai(current)], ["Previous", ...ai(previous)]],
+    ));
+  }
 
   const lanesNow = laneStats(current.pages.rows, host, windows.days);
   const lanesBefore = laneStats(previous.pages.rows, host, windows.days);
