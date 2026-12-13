@@ -20,7 +20,7 @@ function usage() {
   GSC_CREDENTIALS_DIR=~/creds/acme-gsc node review-data.mjs --site sc-domain:example.com \\
       --brand "acme,acme app" [--days ${DEFAULT_DAYS} --end YYYY-MM-DD | --month YYYY-MM] \\
       [--min-impressions ${DEFAULT_MIN_IMPRESSIONS}] [--urls https://example.com/,https://example.com/pricing] \\
-      [--out reports/data/YYYY-MM-DD]
+      [--opportunities] [--page-evidence pages.json] [--out reports/data/YYYY-MM-DD]
 
   node review-data.mjs --from-raw reports/data/YYYY-MM-DD.json --brand "acme"
 
@@ -35,6 +35,8 @@ non-brand queries with demand, countries, and optional live URL checks.
                    window holds settled data.
 --month            Calendar month instead of a rolling window (scoreboard).
 --min-impressions  Query rows below this are left out of the query table (default ${DEFAULT_MIN_IMPRESSIONS}).
+--opportunities    Compare two 28-day windows and check splits against 90 days. One extra live query.
+--page-evidence    Dated URL fit and outcomes for --opportunities (see search-console.md).
 --urls             Comma-separated URLs to live-check: status, redirect target, canonical, robots.
 --out              Path prefix: writes <prefix>.json (raw rows) and <prefix>.md (the pack).
 --from-raw         Recompute a pack from a saved <prefix>.json without network access.
@@ -84,7 +86,7 @@ export function windowsFor({ end, days, month }) {
   };
 }
 
-async function fetchRaw({ site, windows, credentialsDir }) {
+async function fetchRaw({ site, windows, credentialsDir, opportunities }) {
   const token = await getAccessToken(credentialsDir);
   const raw = { site, windows, current: {}, previous: {} };
   for (const period of ["current", "previous"]) {
@@ -104,6 +106,14 @@ async function fetchRaw({ site, windows, credentialsDir }) {
       raw[period].generativeAi = rows.length ? { rows } : { unavailable: "no rows" };
     } catch {
       raw[period].generativeAi = { unavailable: "request failed" };
+    }
+  }
+  if (opportunities) {
+    const endDate = windows.current.end;
+    try {
+      raw.history = await queryAll({ site, startDate: addDays(endDate, -89), endDate, dimensions: SHAPES.queries, token });
+    } catch {
+      raw.history = { unavailable: "request failed" };
     }
   }
   return raw;
@@ -177,6 +187,7 @@ function aggregateQueries(rows, isBrand) {
     const [query, page] = row.keys;
     if (isBrand(query)) continue;
     const entry = queries.get(query) ?? { query, clicks: 0, impressions: 0, weightedPosition: 0, pages: new Map() };
+    if (row.clicks > (entry.leader?.clicks ?? 0)) entry.leader = row;
     entry.clicks += row.clicks;
     entry.impressions += row.impressions;
     entry.weightedPosition += row.position * row.impressions;
@@ -186,6 +197,7 @@ function aggregateQueries(rows, isBrand) {
   for (const entry of queries.values()) {
     entry.position = entry.impressions > 0 ? entry.weightedPosition / entry.impressions : 0;
     entry.ctr = entry.impressions > 0 ? entry.clicks / entry.impressions : 0;
+    if (entry.leader?.position <= 2.5 && entry.leader.clicks >= 0.85 * entry.clicks) entry.dominant = entry.leader.keys[1];
     entry.topPage = [...entry.pages.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
   }
   return queries;
@@ -203,7 +215,7 @@ function queryFlags(entry, previous) {
   if (entry.position > 10 && entry.position <= 20) flags.push("page 2");
   const shares = [...entry.pages.values()].filter((impressions) => impressions / entry.impressions >= 0.2);
   if (shares.length >= 2) flags.push(`split across ${shares.length} pages`);
-  if (!previous.has(entry.query)) flags.push("new");
+  if (previous && !previous.has(entry.query)) flags.push("new");
   if (isLongQuery(entry.query)) flags.push("7+ words");
   return flags.join(", ");
 }
@@ -212,6 +224,100 @@ function table(headers, rows) {
   if (rows.length === 0) return "_None._\n";
   const line = (cells) => `| ${cells.join(" | ")} |`;
   return `${[line(headers), line(headers.map(() => "---")), ...rows.map(line)].join("\n")}\n`;
+}
+
+function opportunityTables(raw, now, before, isBrand) {
+  const { current, previous, history, evidence } = raw;
+  const window = raw.windows.current;
+  if (evidence && (evidence.site !== raw.site || evidence.start !== window.start || evidence.end !== window.end ||
+      !evidence.source || !evidence.metric || !evidence.pages || typeof evidence.pages !== "object" || Array.isArray(evidence.pages))) {
+    throw new Error("Page evidence needs the same property and dates, a metric, source and pages");
+  }
+
+  const complete = (cut) => cut?.rows?.length && !cut.capped;
+  const comparable = complete(current.queries) && complete(previous.queries);
+  const validHistory = complete(history) && history.site === raw.site && history.dataState === "final" &&
+    history.startDate === addDays(window.end, -89) && history.endDate === window.end &&
+    history.dimensions?.join() === "query,page" && history.filters?.length === 0 && history.scope === "overall";
+  const escape = (value) => value.replaceAll("|", "/").replace(/[\r\n]/g, " ");
+  const out = ["## Search opportunities", "", "Observed non-brand query/page rows. Missing rows are unknown. Positions are Search Console averages.", ""];
+  const rising = new Map();
+  if (comparable) {
+    for (const { query, impressions } of now.values()) {
+      const prior = before.get(query)?.impressions;
+      if (prior === undefined && impressions >= 50) rising.set(query, "first seen");
+      if (prior > 0 && impressions >= 75 && impressions >= 3 * prior) rising.set(query, "rising");
+    }
+  } else {
+    out.push("Breakouts unavailable. One or both query exports are empty or capped.", "");
+  }
+
+  const pages = new Map();
+  const breakouts = [];
+  for (const row of current.queries.rows) {
+    const [query, url] = row.keys;
+    if (isBrand(query)) continue;
+    const near = row.position >= 5 && row.position <= 20 && row.impressions >= 30;
+    // Include the leading URL for each breakout even if it is outside positions 5–20.
+    const signal = rising.get(query);
+    const lead = signal && now.get(query).topPage === url;
+    if (!near && !lead) continue;
+    if (lead) {
+      const entry = now.get(query);
+      const prior = before.get(query);
+      breakouts.push([escape(query), signal, prior?.impressions ?? "unknown", entry.impressions,
+        prior?.clicks ?? "unknown", entry.clicks, escape(url)]);
+    }
+    const page = pages.get(url) ?? { url, near: 0, growth: 0, best: row };
+    if (near) page.near += row.impressions;
+    if (signal) page.growth += row.impressions;
+    if (row.impressions > page.best.impressions) page.best = row;
+    pages.set(url, page);
+  }
+
+  out.push("### Page priorities", "");
+  if (evidence) out.push(`Outcomes: ${evidence.metric} · ${evidence.source}. Page totals only.\n`);
+  else out.push("Demand only. Add dated page evidence before prioritising work.\n");
+  const order = ["buyer", "support", "unclassified", "hold"];
+  const ranked = [...pages.values()].map((page) => {
+    const { fit = "unclassified", outcomes = null } = evidence?.pages[page.url] ?? {};
+    if (!order.includes(fit) || (outcomes !== null && (!Number.isInteger(outcomes) || outcomes < 0))) {
+      throw new Error("Invalid page fit or outcome count");
+    }
+    return { ...page, fit, outcomes };
+  }).sort((a, b) => order.indexOf(a.fit) - order.indexOf(b.fit) ||
+    (b.outcomes ?? 0) - (a.outcomes ?? 0) || b.near - a.near || b.growth - a.growth);
+  out.push(table(["Page", "Fit", "Outcomes", "Impressions at 5–20", "Top qualifying query", "Position"],
+    ranked.map(({ url, fit, outcomes, near, best }) =>
+      [escape(url), fit, outcomes ?? "unknown", near, escape(best.keys[0]), pos(best.position)])));
+  if (comparable) {
+    out.push("### Breakouts across URLs", "", table(
+      ["Query", "Signal", "Prior impressions", "Now", "Prior clicks", "Now", "Most visible URL"],
+      breakouts.sort((a, b) => b[3] - a[3])));
+  }
+
+  out.push("### Persistent overlap", "");
+  if (!comparable || !validHistory) {
+    out.push("Unknown. Need uncapped rows for both windows and the trailing 90 days.", "");
+    return out;
+  }
+  const overlaps = [];
+  const past = aggregateQueries(history.rows, isBrand);
+  const share = (entry, url) => entry?.pages.get(url) / entry?.impressions;
+  for (const entry of past.values()) {
+    if (entry.impressions < 100 || entry.pages.size < 2) continue;
+    const recent = now.get(entry.query);
+    const prior = before.get(entry.query);
+    const urls = [...entry.pages.keys()].filter((url) =>
+      [entry, recent, prior].every((period) => share(period, url) >= 0.15));
+    if (urls.length < 2) continue;
+    const winner = recent.dominant ?? entry.dominant;
+    overlaps.push([escape(entry.query), entry.impressions,
+      urls.map((url) => `${escape(url)} (${pct(share(entry, url))})`).join(", "),
+      winner ? `Protect ${escape(winner)}` : "Check intent and lost outcomes"]);
+  }
+  out.push(table(["Query", "90d impressions", "Recurring URLs (90d share)", "Decision"], overlaps));
+  return out;
 }
 
 export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveChecks = [] }) {
@@ -340,6 +446,7 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
 
   const queriesNow = aggregateQueries(current.queries.rows, isBrand);
   const queriesBefore = aggregateQueries(previous.queries.rows, isBrand);
+  if (raw.history) out.push(...opportunityTables(raw, queriesNow, queriesBefore, isBrand));
   out.push("## Non-brand queries with demand");
   out.push("");
   out.push(`Queries with at least ${minImpressions} impressions, aggregated across pages. Flags are heuristics that pick rows to inspect, not findings.`);
@@ -358,7 +465,7 @@ export function buildPack(raw, { brandTerms, minImpressions, generatedAt, liveCh
           pct(entry.ctr),
           pos(entry.position),
           pathOf(entry.topPage, host),
-          queryFlags(entry, queriesBefore),
+          queryFlags(entry, raw.history ? null : queriesBefore),
         ]),
     ),
   );
@@ -440,6 +547,8 @@ async function main() {
   const fromRaw = argValue("--from-raw");
   const out = argValue("--out");
 
+  const evidence = argValue("--page-evidence");
+  const opportunities = process.argv.includes("--opportunities") || Boolean(evidence);
   let raw;
   if (fromRaw) {
     raw = JSON.parse(await readFile(fromRaw, "utf-8"));
@@ -449,9 +558,17 @@ async function main() {
     const days = Number(argValue("--days") ?? DEFAULT_DAYS);
     const end = argValue("--end") ?? addDays(isoDate(new Date()), -3);
     const windows = windowsFor({ end, days, month: argValue("--month") });
-    raw = await fetchRaw({ site, windows, credentialsDir: argValue("--credentials-dir") ?? process.env.GSC_CREDENTIALS_DIR });
+    if (opportunities && (days !== 28 || argValue("--month"))) throw new Error("Opportunities need two 28-day windows");
+    raw = await fetchRaw({ site, windows, opportunities, credentialsDir: argValue("--credentials-dir") ?? process.env.GSC_CREDENTIALS_DIR });
   }
 
+  if (opportunities || raw.history) {
+    const { current, previous } = raw.windows;
+    if (current.start !== addDays(current.end, -27) || previous.end !== addDays(current.start, -1) ||
+        previous.start !== addDays(previous.end, -27)) throw new Error("Opportunities need adjacent 28-day windows");
+    raw.history ??= { unavailable: "not collected" };
+    if (evidence) raw.evidence = JSON.parse(await readFile(evidence, "utf-8"));
+  }
   const urls = (argValue("--urls") ?? "").split(",").map((url) => url.trim()).filter(Boolean);
   const liveChecks = [];
   for (const url of urls) liveChecks.push(await liveCheck(url));

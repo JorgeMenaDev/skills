@@ -4,7 +4,7 @@ Use for Search Console work beyond the data pack: drops, cannibalisation, indexi
 
 ## Data Window
 
-Default to the last 90 days for opportunity analysis and last 30 days vs previous 30 days for reporting. Record the exact date range and property. GSC retains 16 months of data and lags ~2 days behind real time.
+Use adjacent 28-day windows for weekly reviews with a trailing 90-day overlap check. Use calendar months for scoreboards. Record the exact date range and property. GSC retains 16 months of data and lags ~2 days behind real time.
 
 ## Credential Discovery (before any OAuth)
 
@@ -43,6 +43,31 @@ Scope: property, date range, data source, branded terms excluded (`--brand`)
 ## Cannibalization       | Query | Competing URLs | Impression split | Strongest URL | Weak URL action | Internal-link fix |
 ## 30-day sprint         | Week | Work | Exact changes | Verify |
 ```
+
+## Weekly opportunities
+
+Use `--opportunities` on the rolling 28-day pack. It adds one trailing 90-day query/page export ending on the same day. Keep calendar scoreboards separate. Read the query coverage first. These are visible rows, so missing searches and missing outcomes stay unknown.
+
+- **Breakouts** use all observed non-brand query/page rows across URLs. First seen means at least 50 impressions with no prior row. Rising means at least 75 and triple a positive prior count. Check previous clicks and impressions, country and buyer job before acting. Empty or capped windows disable comparisons.
+- **Page priorities** sum impressions from query/page pairs at average positions 5–20 with at least 30 impressions each. Include the most visible URL for each breakout even outside that band. Its strongest qualifying query can sit outside the band. Size the whole page from page-only data.
+- **Persistent overlap** requires at least 100 visible impressions in 90 days and the same two or more URLs each taking at least 15% in both windows and in that overlapping 90-day period. The ordinary split flag is a lead. Protect a URL taking at least 85% of observed clicks at average position 2.5 or better, checking the current window before the 90-day fallback. Verify the pages serve the same buyer job and document lost clicks or qualified outcomes before changing internal links or proposing consolidation. Preserve distinct intent and paused lanes. Missing, mismatched or capped history leaves persistence unknown.
+
+Save a private page map beside the pack using exact URLs, matching property, inclusive dates and one counting rule from the outcome owner. Label estimates. Use `null` for unavailable attribution and 0 only for a measured zero. Never allocate page outcomes to queries.
+
+```json
+{
+  "site": "sc-domain:example.com", "start": "2026-11-13", "end": "2026-12-10",
+  "metric": "qualified organic signups", "source": "CRM by landing page",
+  "pages": {
+    "https://example.com/pricing": { "fit": "buyer", "outcomes": 2 },
+    "https://example.com/guide": { "fit": "support", "outcomes": null }
+  }
+}
+```
+
+Replay with `node "$SKILL_DIR/scripts/review-data.mjs" --from-raw pack.json --brand "acme" --page-evidence pages.json`. Rank buyer pages before support, unclassified and hold. Within a group prefer positive outcomes, then qualifying impressions, then breakout impressions on that URL. Never promote a held page on volume. An older pack can show breakouts without confirming overlap.
+
+Adapted from the [Illyism Search Console workflow](https://github.com/Illyism/seo-skills/blob/8611e46c9252823953d743c0ba5dc55e9d8c4649/seo/google-search-console/SKILL.md). Thresholds are review heuristics.
 
 ## Analysis Rules
 
@@ -134,6 +159,16 @@ When Search Console sends an indexing or coverage email, start from the example 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
 Treat `Page with redirect` as benign when the example is intentional protocol or host canonicalization, such as `http://` to `https://`, and the final URL returns `200` with the expected canonical. Do not click `Validate fix` for intentional redirects unless the redirect chain changed unexpectedly.
+
+## Post-release indexing
+
+Record the deployment time and commit. For 1–10 public HTTPS URLs expected to be self-canonical on one origin, use the read-only credential home. If only the UTC release date is known, use the next UTC midnight and label the conservative cutoff.
+
+```bash
+node "$SKILL_DIR/scripts/inspect-release.mjs" --site sc-domain:example.com --after 2026-12-01T14:00:00Z https://example.com/pricing
+```
+
+Save the JSON beside the bet. Check HTTP 200, no detected noindex, a single declared head canonical and exact membership in `/sitemap.xml` (or `--sitemap`, one level of up to 20 same-origin XML child maps). Confirm a post-release crawl, PASS and both indexed canonicals on the intended URL. Unknown results or an older crawl need a recheck at the next review. Investigate mismatches alongside the rendered page, robots and internal links. This reads the indexed version and live HTML separately. It never submits URLs or proves that a particular edit affected results.
 
 ## Bounded Indexing Requests
 
