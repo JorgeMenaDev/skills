@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.14.0
+
+- Review and monthly packs show Google AI clicks, impressions and share of the property's clicks for both windows. Older saved packs still replay. A missing AI report leaves overall results usable.
+- Capture a baseline before AI visibility work, preserve daily history and check assistant entry tags alongside referrers. Keep provider metrics, sessions and qualified outcomes separate.
+
 ## 9.13.0
 
 - `gsc-fetch.mjs --scope generativeAi` reads AI Overview and AI Mode clicks and impressions through the Search Console API (added by Google on 9 Dec 2026; data from 18 May 2026). It refuses `query` and `searchAppearance` dimensions before calling, since Google answers 400 for them. `search-console.md` drops the 12 Nov note that the API had no AI rows. Why: on acredix.cl, AI features brought 380 of 1,179 Google clicks from 12 Nov to 11 Dec 2026, and growth triage could not see them (12 Dec 2026).
