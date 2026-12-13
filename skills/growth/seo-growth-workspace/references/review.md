@@ -20,12 +20,14 @@ Inspect pending work, queued content and every open `package` or `evidence reque
 ## 2. Read performance and due results
 
 ```bash
-node "$SKILL_DIR/scripts/review-data.mjs" --site <property> --brand "<brand terms>" \
+node "$SKILL_DIR/scripts/review-data.mjs" --site <property> --brand "<brand terms>" --opportunities \
   --urls "<home>,<top money page>,<origin>/robots.txt,<origin>/sitemap.xml" \
   --out "$SITE_WORKSPACE/reports/data/review-YYYY-MM-DD"
 ```
 
 Next to the pack, build the clicks-to-outcome table: for each landing page, Search Console clicks beside the qualified outcomes from sessions that entered there. A business with a Business Profile adds the profile's tagged website and booking links as their own rows. A page with clicks and no outcomes is a candidate. A traffic total is not. Business outcomes come from the system of record by the counting rule in `context.md`, on like dates.
+
+Replay the pack with [dated page evidence](search-console.md#weekly-opportunities). Check breakouts against buyer intent and paused lanes. Inspect recurring overlaps for actual loss before proposing a change. Recheck pending [post-release indexing](search-console.md#post-release-indexing) on changed URLs.
 
 Credentials and property come from `context.md` or the hub registry. Give each live check a verdict. A failed check on a page that should be up, lost canonical or unexpected `noindex` becomes the first candidate and sets run status `alerted`. So does a lane with at least 10 previous-window clicks that loses more than half. For a traffic-drop request, diagnose it with [search-console.md](search-console.md) first.
 

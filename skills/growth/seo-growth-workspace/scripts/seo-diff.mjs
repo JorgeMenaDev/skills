@@ -61,15 +61,13 @@ async function readList(spec) {
     .filter(Boolean);
 }
 
+const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+
 function decodeEntities(str) {
-  return str
-    .replace(/&amp;/gi, "&")
-    .replace(/&lt;/gi, "<")
-    .replace(/&gt;/gi, ">")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&apos;/gi, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)));
+  return str.replace(/&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-f]+);/gi, (_, entity) => {
+    if (entity[0] !== "#") return entities[entity.toLowerCase()];
+    return String.fromCodePoint(Number(entity.slice(1).replace(/^x/i, "0x")));
+  });
 }
 
 function stripTags(html) {
@@ -227,10 +225,12 @@ export function extractPageSignals(html, finalUrl, status, xRobotsTag = "", robo
 
   const schema = extractJsonLdTypes(html);
 
-  const noScripts = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ");
+  // Consume whole tags before matching comments so quoted markup stays inside its attribute.
+  const tags = /<!--[\s\S]*?-->|<(script|style|template|title)\b(?:[^>"']|"[^"]*"|'[^']*')*>[\s\S]*?<\/\1\s*>|<(\/?[\w:-]+)\b((?:[^>"']|"[^"]*"|'[^']*')*)>/gi;
+  let inHead = true;
   let description = null;
   const robotsMetas = [];
-  let canonical = null;
+  const canonicals = [];
   const hreflang = {};
   let internalLinks = 0;
   const assetPaths = new Set();
@@ -250,16 +250,21 @@ export function extractPageSignals(html, finalUrl, status, xRobotsTag = "", robo
     if (a.src) addAsset(a.src);
   }
 
-  for (const m of noScripts.matchAll(/<(meta|link|a|img|source)\b([^>]*)>/gi)) {
-    const tag = m[1].toLowerCase();
-    const a = parseAttrs(m[2]);
+  for (const [, , name, attrs] of html.matchAll(tags)) {
+    if (!name) continue;
+    const tag = name.toLowerCase();
+    if (tag === "/head" || tag === "body") inHead = false;
+    if (!["meta", "link", "a", "img", "source"].includes(tag)) continue;
+    const a = parseAttrs(attrs);
     if (tag === "meta") {
       const name = (a.name || "").toLowerCase();
       if (name === "description" && description === null) description = a.content ?? "";
       if (name === "robots" || name === "googlebot") robotsMetas.push((a.content || "").toLowerCase());
     } else if (tag === "link") {
       const rels = (a.rel || "").toLowerCase().split(/\s+/).filter(Boolean);
-      if (rels.includes("canonical") && a.href && canonical === null) canonical = resolveUrl(a.href);
+      if (rels.includes("canonical") && inHead) {
+        canonicals.push(a.href ? resolveUrl(a.href) : null);
+      }
       if (rels.includes("alternate") && a.hreflang && a.href) {
         const href = resolveUrl(a.href);
         if (href) hreflang[a.hreflang.toLowerCase()] = href;
@@ -290,7 +295,7 @@ export function extractPageSignals(html, finalUrl, status, xRobotsTag = "", robo
   return {
     status,
     finalUrl,
-    canonical,
+    canonical: canonicals.length === 1 ? canonicals[0] : null,
     robots: robotsMetas.join(" ").trim(),
     xRobotsTag: xRobotsTag.toLowerCase(),
     noindex,
@@ -321,11 +326,23 @@ async function fetchText(url) {
   }
 }
 
+export function parseSitemap(xml) {
+  // Keep CDATA as text so markup examples cannot create locations or change the map type.
+  const active = xml.replace(/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>/g,
+    (_, text) => text === undefined ? "" : text.replaceAll("&", "&amp;").replaceAll("<", "&lt;"));
+  const root = active.match(/^\s*(?:<\?xml[^>]*>\s*)?<(urlset|sitemapindex)\b[^>]*>([\s\S]*)<\/\1>\s*$/i);
+  if (!root) return null;
+  const urls = [...root[2].matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/gi)].map((m) => decodeEntities(m[1].trim()));
+  return { index: root[1].toLowerCase() === "sitemapindex", urls };
+}
+
 async function countSitemapLive(url, depth = 0) {
   const res = await fetchText(url);
   if (res.status !== 200) return 0;
-  const locs = [...res.text.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map((m) => decodeEntities(m[1].trim()));
-  if (/<sitemapindex\b/i.test(res.text) && depth === 0) {
+  const map = parseSitemap(res.text);
+  if (!map) return 0;
+  const locs = map.urls;
+  if (map.index && depth === 0) {
     let total = 0;
     for (const child of locs) total += await countSitemapLive(child, 1);
     return total;

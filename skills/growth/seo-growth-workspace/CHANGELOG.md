@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.15.0
+
+- Weekly reviews surface first-seen and rising searches, rank pages by buyer fit and dated outcomes, and check recurring URL overlap over 90 days. Older saved packs still replay.
+- Compare live pages and sitemap membership with Google's last crawl and selected canonical after a release.
+
 ## 9.14.0
 
 - Review and monthly packs show Google AI clicks, impressions and share of the property's clicks for both windows. Older saved packs still replay. A missing AI report leaves overall results usable.
