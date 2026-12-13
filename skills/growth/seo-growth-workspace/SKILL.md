@@ -1,7 +1,7 @@
 ---
 name: seo-growth-workspace
-description: "Grow organic search traffic for a product or local-business site from a .seo workspace. Use for an SEO review, deciding what to build or fix next for search, a traffic drop, AI-search visibility (\"how do we show up in ChatGPT\"), setting up SEO, or the monthly SEO scoreboard."
-version: 9.15.0
+description: "Grow organic search traffic for a product or local-business site from a .seo workspace. Use for a weekly SEO review, a thorough SEO audit, deciding what to build or fix next for search, a traffic drop, AI-search visibility (\"how do we show up in ChatGPT\"), setting up SEO, or the monthly SEO scoreboard."
+version: 9.16.0
 license: MIT
 mutating: true
 writes_to: [".seo/"]
@@ -36,9 +36,13 @@ SITE_WORKSPACE is the one site folder a run works in, and `.seo/<file>` in any r
 
 ## Modes
 
+Resolve a site name or alias through the registry or the standalone workspace. A site alone defaults to `review`. If several sites match, ask which one. A request for a thorough analysis, full audit or all areas selects **expanded review**. Say which site and scope you selected and why. Explicit setup, ship, scoreboard and narrow diagnostic requests keep their scope.
+
+Both reviews start with current owner decisions and verified releases. A bare review checks coverage before ranking work. An expanded review also maps the whole relevant inventory using [references/coverage.md](references/coverage.md). Keep mode `review` for both. A read-only request returns findings and proposed changes in the answer without writing records or executing bets.
+
 | Mode | Use when | Read first | Done when |
 | --- | --- | --- | --- |
-| `review` | Weekly (one screen unless a bet moves), or "what should we do for SEO", or traffic dropped | [references/review.md](references/review.md) | Every chosen bet finished, or no-action recorded with its trigger; report, bets and log agree |
+| `review` | Site name, weekly, thorough analysis, or traffic drop | [references/review.md](references/review.md) | Every chosen bet finished, or no-action recorded with its trigger; report, bets and log agree |
 | `ship` | A chosen bet needs preparation or authorized execution | [references/ship.md](references/ship.md) | The bet is finished |
 | `scoreboard` | First days of a month | [references/scoreboard.md](references/scoreboard.md) | Scoreboard report written with lane calls |
 | `setup` | No `.seo/`, a new hub site, or a v7 workspace | [references/setup.md](references/setup.md) | Workspace files exist and Search Console access is proven |
@@ -65,9 +69,11 @@ Scheduled and delegated runs follow the same method and existing authority as in
 
 `alerted` means a live check failed, or a lane with at least 10 clicks in the previous window lost more than half of them.
 
+If required evidence or a material decision is missing, report `blocked` with the unresolved check and next action. A confirmed alert still takes precedence. Optional missing attribution stays unknown. Never report `ok` for an unperformed required check.
+
 ## Domain references
 
-Load one only when a bet needs it:
+Use [coverage.md](references/coverage.md) to select the relevant references before ranking opportunities. Reuse evidence when it still answers the question.
 
 - New or revised public page (always): [pages.md](references/pages.md) launch gates. Comparisons, pricing, affiliate: [commercial-integrity.md](references/commercial-integrity.md).
 - Page ideas and briefs: [content-ops.md](references/content-ops.md), [utility-tool-pages.md](references/utility-tool-pages.md), [pseo-gates.md](references/pseo-gates.md), [content-refresh.md](references/content-refresh.md).

@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.16.0
+
+- A site name starts a weekly review. A thorough analysis maps product surfaces, languages, intents and uncovered demand before selecting work.
+- Check named owner decisions for changes. Review the affected choices before updating the snapshot. Keep unchanged evidence and separate positioning from release permission.
+- Compare lanes from both windows, flag partial exports and check weekly HTML pages with the release parser. Missing or conflicting canonicals and crawler noindex directives require attention.
+- Close each site's last complete month in its weekly review. Explicit portfolio requests still produce a hub scoreboard.
+
 ## 9.15.0
 
 - Weekly reviews surface first-seen and rising searches, rank pages by buyer fit and dated outcomes, and check recurring URL overlap over 90 days. Older saved packs still replay.

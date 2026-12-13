@@ -2,6 +2,8 @@
 
 The monthly read that says whether SEO is working, per site and across a hub. Run it in the first days of the month for the month just closed.
 
+A weekly close or a request naming one site covers only that site. A portfolio request covers the selected sites and a hub summary. Reuse completed site reports for the same calendar month. Record any missing source, next retry and effect on the decision.
+
 1. **Pull the month.** For each site:
 
    ```bash
@@ -25,6 +27,6 @@ The monthly read that says whether SEO is working, per site and across a hub. Ru
    ## Lanes
    ```
 
-   In a hub, also write `HUB_ROOT/reports/scoreboard-YYYY-MM.md`: one row per registered site, and one sentence naming the site that deserves the next SEO hour and why.
+   For a portfolio request, also write `HUB_ROOT/reports/scoreboard-YYYY-MM.md`: one row per site in scope, and one sentence naming the site that deserves the next SEO hour and why.
 
-Done when every site in scope has a scoreboard with numbers or named unknowns, and the hub file ranks the sites.
+Done when every site in scope has a scoreboard with numbers or named unknowns, and any requested hub file ranks the sites.
