@@ -1,7 +1,7 @@
 ---
 name: seo-growth-workspace
 description: "Grow organic search traffic for a product or local-business site from a .seo workspace. Use for a weekly SEO review, a thorough SEO audit, deciding what to build or fix next for search, a traffic drop, AI-search visibility (\"how do we show up in ChatGPT\"), setting up SEO, or the monthly SEO scoreboard."
-version: 9.17.0
+version: 9.17.1
 license: MIT
 mutating: true
 writes_to: [".seo/"]

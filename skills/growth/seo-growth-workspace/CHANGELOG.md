@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.17.1
+
+- Check for a carried-over draft before each AI prompt and verify what was sent. Keep invalid attempts visible and out of the results.
+
 ## 9.17.0
 
 - Check personalization before sampling AI answers. Keep independent discovery separate from branded, personalized and uncertain observations.

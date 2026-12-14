@@ -46,6 +46,12 @@ Before the first prompt on each surface, record the visible model, mode, locale 
 
 For independent discovery count answers to unbranded prompts in verified fresh guest or unpersonalized sessions, whether or not the answer names the business. Record residual location and session limits. Keep branded prompts and personalized or unknown sessions separate for portrayal checks. If an answer reveals prior owner context, exclude the affected session from independent counts, including earlier answers under the same uncertain conditions. Preserve all rows and explain exclusions. If none qualify, independent discovery is unknown.
 
+### Check every submission
+
+Start with an empty composer. If a draft remains, leave it untouched and open a fresh conversation. Before sending, match the full input to the frozen prompt. After sending, verify the displayed user message against it.
+
+If the submitted text differs or cannot be verified, log the attempt and reason without copying private draft content. Exclude it from completed counts and all findings, including branded accuracy. Within the agreed limits, replace only that missing run in a fresh conversation and link both IDs. Otherwise report the gap. Never retry a valid answer because of its content.
+
 ### Observation rows
 
 In the dated report keep one row per run with its full context. Mark blocked or skipped attempts separately from completed answers.
