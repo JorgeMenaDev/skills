@@ -80,7 +80,7 @@ Visibility observations alone cannot establish causal AI selection, Map Pack, ci
 
 Three patterns shape how to read and act on these observations. They come from observational, partly vendor-run studies (2026, collected in the marketingskills `ai-seo` references); treat them as hypotheses, never as forecasts.
 
-- **Check who benefits.** An assistant can cite your comparison to recommend a rival without naming you. Inspect the passage and the evidence behind the shortlist before deciding whether the gap is in your content or an independent source.
+- **Check who benefits.** An assistant can cite your comparison to recommend a rival without naming you. For task queries, note who the answer directs the buyer to use next, including the assistant itself. An accurate download link may satisfy the request even if the assistant offers to draft the document. Inspect the passage and the evidence behind the shortlist before deciding whether the gap is in your content or an independent source.
 - **Assistant referrals undercount.** Most visits that follow an assistant answer arrive as direct or branded search, with no AI referrer. A low assistant-referral count is a measurement limit, not proof of no exposure. When a known exposure change has a date, also read branded search and direct visits to the exposed pages over the following days.
 - **Ask people.** Where the site has a lead or booking form, an optional "How did you hear about us?" field with an AI-assistant option, plus an optional "What did you ask?", is the cheapest record of journeys analytics cannot see. Answers are self-reported anecdotes, not causal proof, and must not add required friction.
 

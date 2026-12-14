@@ -1,7 +1,7 @@
 ---
 name: seo-growth-workspace
 description: "Grow organic search traffic for a product or local-business site from a .seo workspace. Use for a weekly SEO review, a thorough SEO audit, deciding what to build or fix next for search, a traffic drop, AI-search visibility (\"how do we show up in ChatGPT\"), setting up SEO, or the monthly SEO scoreboard."
-version: 9.17.1
+version: 9.18.0
 license: MIT
 mutating: true
 writes_to: [".seo/"]
@@ -13,7 +13,7 @@ The job is to attract people the business can serve and help them take a useful 
 
 ## Contract
 
-1. **Start from the business outcome.** `context.md` names the outcome (sales, rentals, signups), its system of record and coverage; `strategy.md` names one plain goal above the existing pace, the constraint and what is not winnable this season, grounded in owner decisions. `scripts/check-focus.mjs` fails until they exist. Unknown outcomes stay unknown.
+1. **Start from the business outcome.** `context.md` names the outcome (sales, rentals, signups), its system of record and coverage; `strategy.md` names one plain goal above the existing pace, the constraint and what is not winnable this season, grounded in owner decisions. `scripts/check-focus.mjs` fails until they exist. Unknown outcomes stay unknown. When people use different parts of the same offer independently, keep one business goal and judge each customer's first useful result on its own terms.
 2. **Discover beyond current rankings.** Active growth reviews combine site performance with bounded outside demand and buyer evidence. Maintenance and owner pauses still govern effort.
 3. **Finish chosen bets.** Each chosen bet ends the run `live`, as a `package` at its execution owner, or as an `evidence request`. Definitions: [references/ship.md](references/ship.md).
 4. **Keep few bets moving.** At most three unshipped bets per site. Live bets awaiting results leave those slots free. Defer independent work only for a stated capacity, owner or interference reason.

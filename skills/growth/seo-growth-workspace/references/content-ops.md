@@ -31,6 +31,8 @@ Choose with the judgment method in [review.md](review.md). Engine keyword tiers 
 
 ## From intent to finished page
 
+On a homepage, explain the common offer and give buyers a clear way into each supported job. On a focused page, campaign or demonstration, lead with the situation behind the query. Match the promise, proof and primary action to that job. State real prerequisites. Show an optional next use only once the original task has a clear path. Where seeing the task resolves a buyer objection, consider reusing a verified walkthrough on the page and in distribution.
+
 1. **Complete the evidence brief** in [pages.md](pages.md), including its destination decision and the first-hand proof it asks you to collect.
 2. **Plan before drafting.** Specify sections, the question each answers, sources/proof and real examples. Use the engine's native plan when available; otherwise the package template [templates/content-plan.md](../templates/content-plan.md).
 3. **Produce and edit.** Build the tool or page, or write the complete draft, then review factual support, intent coverage, distinctive value, voice and readability, and revise the specific failures.

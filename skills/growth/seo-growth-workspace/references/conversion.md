@@ -47,6 +47,7 @@ Keep one documented list of event names and UTMs; inconsistent casing splits rep
 ## Checks
 
 - Cold visitors have a lower-friction path than immediate login/signup when appropriate.
+- Follow the chosen task through any sign-in or handoff. Where safe, retry a likely interruption. Verify that the selection survives and the buyer can finish without adopting an unrelated feature. Record the first useful result or the evidence gap.
 - CTA labels match the user's readiness: learn, compare, request access, book, start, contact.
 - Pricing/plan CTAs are visible and consistent.
 - Forms send to a real destination.
