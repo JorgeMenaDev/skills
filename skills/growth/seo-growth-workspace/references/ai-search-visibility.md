@@ -30,21 +30,29 @@ Do not scrape assistant products or add a provider integration. Manual observati
 
 ### Panel construction, freeze, and versioning
 
-Build the initial prompt panel from named, dated demand evidence before the first baseline — never from operator memory or convenience. Acceptable sources: first-party Search Console queries, Bing AI Performance grounding queries (with their limit from data.md), the site's maintained keyword/query plan, sales-call/support/customer language, live SERP observations for money queries, or explicitly recorded business-context assumptions when first-party evidence does not exist yet. For every prompt preserve, alongside its stable prompt ID, version, and verbatim query: the source and its observation date, the selection rationale, buyer stage, branded/non-branded state, locale/market, intended surface or mode, and the known evidence limitation.
+Build separate sets for unbranded discovery and named-brand accuracy checks. Start with dated demand in the buyer's market.
 
-Freeze the declared panel before running the baseline. Any addition, removal, or wording change afterwards creates a new prompt/panel version; prior observations remain unchanged, and the report records why the panel changed and which comparisons are no longer like-for-like. Never add or remove prompts because observed results were favourable or unfavourable — post-hoc selection invalidates the baseline it appears to improve.
+- Deduplicate visible queries in ordinary Search Console exports before filtering. Scan each language for short buying terms as well as longer questions. Include local punctuation, accents and unaccented variants. In Spanish, look for “¿cuánto cuesta…?”, “cuanto cuesta”, “cambiar de”, “puedo usar” and “se integra con”. Check price, switching, eligibility and integration intent even without a question word. Record query coverage. Google searches and [Bing retrieval phrases](data.md) are leads for research, not verbatim assistant prompts.
+- Compare the wording with authorised, anonymised sales and support objections, the query plan, live results and relevant public competitor reviews. A complaint suggests a question. Verify any competitor claim independently. Keep private messages and identifying details out of prompts and reports.
+- Check buyer fit and the existing or queued destination. Choose prompts that could change a decision. Label generated variants and unsupported assumptions as hypotheses, separate from observed demand. When first-party evidence is missing, record the business assumption behind the test.
 
-Sample size is declared and capacity-bound: fit the panel to the site's demand evidence and the operator's real capacity. No fixed prompt count, engine set, or cadence is a universal requirement. When the panel is intentionally partial, record the omitted demand classes and their limitation. This contract routes into the existing dated report and observation fields below; it creates no second ledger, score, provider integration, or prompt library.
+For each prompt save a stable ID, version, exact wording, source and date, reason for selection, buyer stage, brand status, market and locale, intended surface or mode and evidence limits.
+
+Freeze prompts, intended session conditions and repeat counts before sampling. Plan repeats for local or personalized observations and any question where recurrence could change the decision. Prioritize the most consequential questions within capacity and record omitted classes. There is no fixed panel size, engine list or cadence. When membership or wording changes, issue a new version, preserve earlier observations and explain which comparisons no longer hold. Never select prompts or repeats based on the answers.
+
+### Session check
+
+Before the first prompt on each surface, record the visible model, mode, locale and location method, login, personalization and memory state. Recheck if the session changes. Use a fresh conversation per repeat. Prefer an authorised guest session or a verified unpersonalized mode without changing account settings. [Temporary chat can still be personalized](https://help.openai.com/en/articles/8914046-temporary-chat-in-chatgpt).
+
+For independent discovery count answers to unbranded prompts in verified fresh guest or unpersonalized sessions, whether or not the answer names the business. Record residual location and session limits. Keep branded prompts and personalized or unknown sessions separate for portrayal checks. If an answer reveals prior owner context, exclude the affected session from independent counts, including earlier answers under the same uncertain conditions. Preserve all rows and explain exclusions. If none qualify, independent discovery is unknown.
 
 ### Observation rows
 
-Maintain a prompt set in the dated report. Give every prompt a stable prompt ID and version; retain the verbatim query and declared intent. Change the version when wording changes. Use a stable prompt panel and repeated runs for local or personalized observations.
-
-Record one row per answer run, not one row per query summary. Every row carries its own context so it remains intelligible after sorting or extraction:
+In the dated report keep one row per run with its full context. Mark blocked or skipped attempts separately from completed answers.
 
 | Observation ID | Observed at + timezone | Platform | Visible model/version | Surface/mode | Prompt ID + version | Verbatim query | Declared intent | Buyer stage | Country + locale | City/coordinates + location method | Login/account state | Personalization/memory state | Device/app | Run number | Declared repeat count | Businesses mentioned + order | Mention evidence | Recommendation evidence | Citation URLs | Citation evidence | Maps/place state | Transactional/booking/calling state | Sponsored state | Evidence artifact | Limitations |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `AI-YYYY-MM-DD-001-R01` | ISO 8601 timestamp | visible product/platform | visible identifier, or `not visible` | web answer, Maps/place result, AI Overview/Mode, transactional, or sponsored | stable ID + version | exact input | recorded intent | shared stage or `Unknown` | country + language | declared place and how controlled | logged in/out + account scope | known state, `unknown`, or reset method | hardware + browser/app | `1` | planned/completed repeats | ordered verbatim names | quoted/captured wording or `none observed` | quoted/captured wording or `none observed` | URLs or `none observed` | which answer text each URL supports | present/absent/not visible | reservation/call/Shopping state | present/absent/not visible | screenshot/export path | sampling and visibility limits |
+| `AI-YYYY-MM-DD-001-R01` | ISO 8601 timestamp | visible product/platform | visible identifier, or `not visible` | web answer, Maps/place result, AI Overview/Mode, transactional, or sponsored | stable ID + version | exact input | recorded intent | shared stage or `Unknown` | country + language | declared place and how controlled | logged in/out + account scope | known state, `unknown`, or reset method | hardware + browser/app | `1` | planned/completed repeats | ordered verbatim names | quoted/captured wording or `none observed` | quoted/captured wording or `none observed` | URLs or `none observed` | linked passage and capture limits | present/absent/not visible | reservation/call/Shopping state | present/absent/not visible | screenshot/export path | sampling and visibility limits |
 
 Use the semantics independently on every row:
 
@@ -54,7 +62,7 @@ Use the semantics independently on every row:
 
 Do not infer one semantic from another. Record `none observed` only after checking the visible answer; use `not visible`, `unavailable`, or `unknown` when the surface or state could not be checked. Visible product/model identifiers are transcribed, never guessed.
 
-AI answers are nondeterministic dated samples, never rankings or exhaustive telemetry. State recurrence only as `x of y completed runs` for the declared prompt set, time window, platform/model, and row context. Do not generalize recurrence to platform reach, population prevalence, a hidden source list, or future performance.
+Group runs by prompt version, platform/model, mode, market, session conditions and period. Give planned, completed and independently eligible counts. Say how many answers exposed inspectable citations. Report observed recurrence as `x of y completed runs` within each group. When capture is partial, label the observed count a lower bound and report unknowns. With no inspectable evidence leave citation recurrence unknown. One answer can expose an error but cannot establish repeatability. Never extrapolate to platform reach, rankings, hidden sources or future performance.
 
 ### Interpretation and outcomes
 
@@ -66,23 +74,30 @@ Visibility observations alone cannot establish causal AI selection, Map Pack, ci
 
 Three patterns shape how to read and act on these observations. They come from observational, partly vendor-run studies (2026, collected in the marketingskills `ai-seo` references); treat them as hypotheses, never as forecasts.
 
-- **Recommendations follow other sites.** Being cited means the engine consulted a page; being recommended mostly reflects what independent sources (reviews, directories, press, forums, associations) say about the business. Heavy citation of an owned page, often for a category or portal-name query, does not show the brand is on the shortlist. Route recommendation gaps to independent sources (`backlink work-log` or `commercial disclosure review` below), not to more owned pages. A self-ranked "best X" page from a small brand can supply the material an engine uses to recommend its competitors.
+- **Check who benefits.** An assistant can cite your comparison to recommend a rival without naming you. Inspect the passage and the evidence behind the shortlist before deciding whether the gap is in your content or an independent source.
 - **Assistant referrals undercount.** Most visits that follow an assistant answer arrive as direct or branded search, with no AI referrer. A low assistant-referral count is a measurement limit, not proof of no exposure. When a known exposure change has a date, also read branded search and direct visits to the exposed pages over the following days.
 - **Ask people.** Where the site has a lead or booking form, an optional "How did you hear about us?" field with an AI-assistant option, plus an optional "What did you ask?", is the cheapest record of journeys analytics cannot see. Answers are self-reported anecdotes, not causal proof, and must not add required friction.
 
 ## 3. Source-page gap and portrayal
 
-Normalize repeated domains/pages only inside the declared observation sample. A source-page gap is an interpretation linked to observation rows, not an assistant ranking or a claim about exact query fan-out.
+For each panel review, fill the compact table below in the dated report. Link to observation IDs for exact prompts, context, dates and capture limits. Include an owner and recheck date for each material gap, even when taking no action. Label proposed owners or dates if unconfirmed. If no page can be identified, describe what was visible and what remains unknown.
 
-| Gap ID | Observation IDs | Platform + model/version | Prompt ID + verbatim query | Buyer stage | Locale + location/account/personalization/device state | Cited domain | Cited URL | Source type | Brand mentioned | Competitors mentioned | Direct citation | Recurrence in declared sample | Observation period | Opportunity class | Rationale | Action route | Route reason | Evidence owner | Next/recheck date | Limitations |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `GAP-001` | run IDs | transcribed identifiers | stable ID + exact input | shared stage or `Unknown` | row-context summary | domain | public URL | owned/independent/editorial/commercial/other | observed state | observed names | yes/no/not visible | `x of y` within named sample | dates | one class below | evidence-based reason | exactly one route below | why this is the sole route | person/role | date | access and sample limits |
+1. Save the raw URL and linked passage before closing the answer. Separate direct citations from [related links](https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt) and unresolved destinations. A publisher label or generic redirect cannot identify a page.
+2. Count a resolved cited page once per answer. Group only verified equivalents, such as text highlights on the same document. Preserve meaningful parameters such as video IDs, languages and product variants. Keep publisher totals separate. Never turn missing source detail into a negative result.
+3. Within comparable conditions show repeats for each question and, separately, distinct prompts citing the page across the panel. A page seen once on each of two questions has breadth but no demonstrated repeat for either. Keep personalized and uncertain evidence outside independent counts.
+4. Inspect recurring or decision-critical pages first. Check who controls the page, which claim and business it supports, whether we already appear, reader value and a credible route to inclusion. A competitor's page may reveal missing product proof. A directory category may have different eligibility from a vendor profile. Check [authority requirements](backlinks-entity.md) before proposing contact. Frequency alone never authorizes outreach or decides the bet.
+
+| Gap / observation IDs | Page, publisher and type | Repeats per prompt | Distinct prompts | Claim and brands supported | Fit, eligibility and limits | Class and reason | Route, owner and recheck |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Example / A1, A2 | https://guide.example/tools · independent directory | P1 twice in two completed runs | 1 | Rival's price, our brand absent | Relevant, eligibility unknown | Insufficient evidence until licence verified | No action · analyst · 2027-01-12 (proposed) |
 
 Choose exactly one opportunity class for every material gap: `owned-content deficiency`, `legitimate editorial/earned-media opportunity`, `commercial relationship requiring disclosure/link review`, `irrelevant`, `unattainable`, or `insufficient evidence`. The opportunity class is the inference; the action route is its bounded consequence. Every material gap gets exactly one action route from the same destination set below. The class alone does not authorize contact or publication.
 
 ### Factual-accuracy and portrayal record
 
-Create a distinct portrayal record when the answer describes the business, even if the observation also contains a recommendation. Portrayal means what the answer asserts or implies about the business; sentiment means an optional positive/neutral/negative judgement under a declared rubric. Portrayal is not sentiment, and favourable sentiment does not make a portrayal accurate. Judge factual accuracy against the dated brand, plan, and pricing facts in `context.md` (with the public URL where each fact lives) rather than memory. Separate `cited-source` errors (trace to the cited URL and fix owned stale pages, pricing tables, PDFs, or listings first) from `uncited-model-memory` errors (no predictable update timeline; fix the public web anyway and track separately).
+For every answer describing the business, record what it claims separately from any recommendation or optional sentiment judgement. Check it against dated product, market, plan and price evidence in `context.md` and its public sources. For each disputed claim open the linked page and record whether it supports, contradicts or does not address that claim. If inaccessible, record unknown.
+
+Correct stale owned evidence first. Consider an authorised correction request only when the external page itself is wrong. A platform guide may describe an option the product does not offer. If the answer overreaches while the sources are correct, retain the discrepancy and recheck without rewriting accurate copy or contacting the publisher. When no supporting citation is visible, leave the origin unknown.
 
 | Portrayal ID | Observation ID | Brand mention | Recommendation | Citation state | Cited source | Concise portrayal sentence | Factual accuracy | Supporting/contradicting evidence | Missing material qualifier | Outdated information | Unsupported claim | Entity confusion | Sentiment | Sentiment rubric | Buyer stage | Action route | Route reason | Owner | Next/recheck date | Limitations |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -124,7 +139,7 @@ Re-run the maintained prompt set at most monthly, when a review needs it. Log ea
 ## Exit criteria for a panel review
 
 - Crawler allow/block decision recorded in `.seo/strategy.md`.
-- Dated observation rows and maintained prompt set saved to `.seo/reports/ai-visibility-YYYY-MM-DD.md`.
+- Prompt versions, session checks, run coverage, independent discovery result or unknown, observation rows and cited-page table (or capture gap) saved to `.seo/reports/ai-visibility-YYYY-MM-DD.md`.
 - Every material source gap has one opportunity class and exactly one bounded action route; every portrayal finding also has exactly one bounded action route.
 - Extractability/source-footprint findings become review candidates or are explicitly given `no action` with a reason.
 - Assistant-referral tracking exists in analytics, or the blocker is documented with an owner.
