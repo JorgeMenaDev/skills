@@ -70,10 +70,10 @@ Before publishing any format below, apply `references/commercial-integrity.md`; 
 
 | Format                 | Intent                        | URL pattern              | Core sections                                                              |
 | ---------------------- | ----------------------------- | ------------------------ | -------------------------------------------------------------------------- |
-| Alternative (singular) | Ready to switch from X        | `/alternatives/x`        | Switch pain, you as the alternative, comparison, who should(n't) switch, migration, CTA |
-| Alternatives (plural)  | Researching options           | `/x-alternatives`        | Selection criteria, 4-7 real options (you first), summary table, recommendation by use case |
-| You vs X               | Comparing you to X            | `/vs/x`                  | TL;DR, at-a-glance table, category-by-category, who each is best for (be honest), switcher proof |
-| X vs Y (third-party)   | Comparing two competitors     | `/compare/x-vs-y`        | Both overviews, category comparison, who each fits, you as the third option |
+| Alternative (singular) | Ready to switch from X        | `/alternatives/x`        | Who should stay or switch, switching costs, evidence of fit, migration, CTA |
+| Alternatives (plural)  | Researching options           | `/x-alternatives`        | Picks by use case, selection criteria, table of qualifying options and trade-offs |
+| You vs X               | Comparing you to X            | `/vs/x`                  | Who each fits, comparison table, category evidence, switcher proof |
+| X vs Y (third-party)   | Comparing two competitors     | `/compare/x-vs-y`        | Who should choose X or Y, both overviews, evidence for each deciding difference |
 
 ## Service And City Page Gate
 

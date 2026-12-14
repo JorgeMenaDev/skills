@@ -5,13 +5,15 @@ Load for comparisons, alternatives, rankings, listicles, community-source pages,
 ## Selection and comparison contract
 
 - Publish a reproducible selection methodology: purpose, audience, eligible set, inclusion/exclusion criteria, evidence sources, checked date, evaluation method, and limitations. Explain ordering and re-run the method when material facts change.
+- Apply the same criteria to your product. Omit it if it fails them or falls outside the question. Never reserve it a place or rank.
+- Open comparisons with who should choose each option, including when a competitor wins and why. Show the deciding trade-offs in visible text. Use HTML tables with headers for side-by-side evidence and cite the source beside each material claim. Leave unsupported differences unknown.
 - Disclose ownership and self-inclusion wherever the publisher, product, client, or related entity appears. Never imply independent evaluation when the publisher has an interest.
 - Disclose any payment, commission, gifted access, sponsorship, referral benefit, or other material benefit that could influence inclusion, ordering, or recommendation.
 - Put the disclosure next to the affected claim, recommendation, CTA, code, or link—not only in a footer or generic policy. It must remain visible without expansion on a typical mobile viewport and survive syndication or format changes.
 - Link directly to each named alternative's relevant official page so readers can verify the comparison. Do not route through an affiliate redirect when a direct evidence link is needed.
 - Show a visible “last checked” or update date on the page and date material comparison evidence. Recheck rather than silently carrying stale claims forward.
 
-Substantiation belongs to `references/pages.md` when that reference lands. Sponsored-link attributes and backlink mechanics belong to `references/backlinks-entity.md`; conversion-event definitions belong to `references/conversion.md`.
+Use [page evidence](pages.md) for substantiation, [backlinks](backlinks-entity.md) for sponsored links and [conversion](conversion.md) for event definitions.
 
 ## Anti-authority-rental boundary
 

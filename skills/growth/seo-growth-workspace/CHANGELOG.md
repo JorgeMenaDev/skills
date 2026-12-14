@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.17.0
+
+- Check personalization before sampling AI answers. Keep independent discovery separate from branded, personalized and uncertain observations.
+- Count cited pages once per answer. Show repeat citations and coverage across questions separately, verify what each source says and choose a realistic next step.
+- Let buyer requirements decide which products appear in comparisons and when a competitor wins.
+- Find short buying questions in each market's language alongside customer objections and public reviews. Keep generated ideas separate from observed demand.
+
 ## 9.16.0
 
 - A site name starts a weekly review. A thorough analysis maps product surfaces, languages, intents and uncovered demand before selecting work.
