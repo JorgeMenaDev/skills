@@ -82,6 +82,30 @@ for (const rel of tracked.filter((file) => file.startsWith("scripts/"))) {
 
 // --- 4. golden fixtures ---
 
+const { buildPack } = await import("../../skills/growth/seo-growth-workspace/scripts/review-data.mjs");
+const tagged = JSON.parse(read(path.join(fixtures, "review-raw.json")));
+for (const campaign of ["gbp", "gbp-booking", "unlisted"]) {
+  tagged.current.pages.rows.push({
+    ...tagged.current.pages.rows[0],
+    keys: [`https://example.com/?utm_campaign=${campaign}&extra=redact-me`],
+  });
+}
+// A campaign is a distinct evidence key even when its display label is shortened.
+const bookingUrl = tagged.current.pages.rows.find((row) => row.keys[0].includes("gbp-booking")).keys[0];
+const opportunity = { keys: ["local hire", bookingUrl], clicks: 1, impressions: 80, position: 6 };
+tagged.current.queries.rows.push(opportunity);
+tagged.previous.queries.capped = false;
+tagged.history = { unavailable: "not collected" };
+tagged.evidence = {
+  site: tagged.site, ...tagged.windows.current, source: "fixture", metric: "requests",
+  pages: { [bookingUrl]: { fit: "buyer", outcomes: 3 } },
+};
+const view = buildPack(tagged, { brandTerms: ["examplebrand"], minImpressions: 1, generatedAt: "test" });
+check(view.includes("| / |") && view.includes("/ [gbp]") && view.includes("/ [gbp-booking]"), "separate plain and profile links");
+check(view.includes("/ [tagged]"), "label other campaign rows without disclosing values");
+check(view.includes("[gbp-booking] | buyer | 3 |") && view.includes("local hire | first seen"), "exact campaign evidence in opportunities");
+check(!view.includes("redact-me") && !view.includes("unlisted"), "do not print unknown parameters in path labels");
+
 const golden = (label, result, expectedFile, normalise = (text) => text) =>
   check(result.status === 0 && normalise(result.stdout) === read(path.join(fixtures, expectedFile)), `${label} drifted from ${expectedFile}${result.stderr ? `: ${result.stderr}` : ""}`);
 

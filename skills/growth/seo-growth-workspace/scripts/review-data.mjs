@@ -132,9 +132,14 @@ const delta = (now, before) => {
 function pathOf(url, host) {
   try {
     const parsed = new URL(url);
-    return `${parsed.hostname === host ? "" : parsed.hostname}${parsed.pathname}`;
+    // Distinguish known profile campaign rows without printing arbitrary query strings.
+    const campaign = parsed.searchParams.get("utm_campaign");
+    const tagged = [...parsed.searchParams.keys()].some((key) => /^utm_/i.test(key));
+    const label = ["gbp", "gbp-booking"].includes(campaign) ? ` [${campaign}]` : tagged ? " [tagged]" : "";
+    const prefix = host === undefined ? parsed.origin : parsed.hostname === host ? "" : parsed.hostname;
+    return `${prefix}${parsed.pathname}${label}`;
   } catch {
-    return url;
+    return url.split(/[?#]/, 1)[0];
   }
 }
 
@@ -241,6 +246,7 @@ function opportunityTables(raw, now, before, isBrand) {
     history.startDate === addDays(window.end, -89) && history.endDate === window.end &&
     history.dimensions?.join() === "query,page" && history.filters?.length === 0 && history.scope === "overall";
   const escape = (value) => value.replaceAll("|", "/").replace(/[\r\n]/g, " ");
+  const displayUrl = (url) => escape(pathOf(url));
   const out = ["## Search opportunities", "", "Observed non-brand query/page rows. Missing rows are unknown. Positions are Search Console averages.", ""];
   const rising = new Map();
   if (comparable) {
@@ -267,7 +273,7 @@ function opportunityTables(raw, now, before, isBrand) {
       const entry = now.get(query);
       const prior = before.get(query);
       breakouts.push([escape(query), signal, prior?.impressions ?? "unknown", entry.impressions,
-        prior?.clicks ?? "unknown", entry.clicks, escape(url)]);
+        prior?.clicks ?? "unknown", entry.clicks, displayUrl(url)]);
     }
     const page = pages.get(url) ?? { url, near: 0, growth: 0, best: row };
     if (near) page.near += row.impressions;
@@ -290,7 +296,7 @@ function opportunityTables(raw, now, before, isBrand) {
     (b.outcomes ?? 0) - (a.outcomes ?? 0) || b.near - a.near || b.growth - a.growth);
   out.push(table(["Page", "Fit", "Outcomes", "Impressions at 5–20", "Top qualifying query", "Position"],
     ranked.map(({ url, fit, outcomes, near, best }) =>
-      [escape(url), fit, outcomes ?? "unknown", near, escape(best.keys[0]), pos(best.position)])));
+      [displayUrl(url), fit, outcomes ?? "unknown", near, escape(best.keys[0]), pos(best.position)])));
   if (comparable) {
     out.push("### Breakouts across URLs", "", table(
       ["Query", "Signal", "Prior impressions", "Now", "Prior clicks", "Now", "Most visible URL"],
@@ -314,8 +320,8 @@ function opportunityTables(raw, now, before, isBrand) {
     if (urls.length < 2) continue;
     const winner = recent.dominant ?? entry.dominant;
     overlaps.push([escape(entry.query), entry.impressions,
-      urls.map((url) => `${escape(url)} (${pct(share(entry, url))})`).join(", "),
-      winner ? `Protect ${escape(winner)}` : "Check intent and lost outcomes"]);
+      urls.map((url) => `${displayUrl(url)} (${pct(share(entry, url))})`).join(", "),
+      winner ? `Protect ${displayUrl(winner)}` : "Check intent and lost outcomes"]);
   }
   out.push(table(["Query", "90d impressions", "Recurring URLs (90d share)", "Decision"], overlaps));
   return out;
