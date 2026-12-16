@@ -16,7 +16,13 @@ Save a dated baseline in the site's report. Record the property, final window, s
 - **Clarity.** If [Citations](https://clarity.microsoft.com/ai-visibility/citations) is available, preserve its stated coverage, comparison set and date alongside any share. Keep provider counts separate because sources may overlap.
 - **Visits and outcomes.** Use the existing analytics system. In GA4 check the [AI Assistant channel](https://support.google.com/analytics/answer/9164320) first. Otherwise count distinct landing sessions by exact assistant referrer host, falling back to a known entry campaign source when the referrer is missing or direct. Report tag-only counts, host and test exclusions, and sessions reaching the site's next step. Keep untagged direct traffic unattributed. A click toward signup is only an intermediate step. Report verified outcomes separately using the site's attribution rules.
 
-Use the panel below for answer wording, recommendations and citation evidence. A measurement-only update can stop here.
+Use the panel below for answer wording, recommendations and citation evidence. Stop here only for a measurement-only request. For an explicit AEO or answer audit, record a scope verdict per surface. Use a dated, relevant, verified sample or make one bounded observation within authority. If a step is barred, blocked or missing, label that surface partial or unavailable, preserve the attempt and give an owner and reopening trigger. Reclassify older runs under today's session and submission checks. Preserve failed checks as history only, outside findings and trend comparisons.
+
+### Buyer paths and local answers
+
+Compare current and prior assistant sessions by exact source, landing URL, language and buyer job. Show the first useful result, next action, request and qualified outcome separately. Flag confirmation-page entrants, attribution gaps and unknowns. Keep property totals, page sums, tags and panel answers distinct. Include every affected landing family in the baseline, even when it has zero requests.
+
+For local services, separate traveller origin from destination, body names from place labels and images, and direct from marketplace links. Compare tagged profile links with plain URLs within each Search Console scope. A campaign parameter cannot identify the placement. Inspect the source behind a repeated shortlist and check whether it also serves the buyer's locale. Compare any deadline, price or eligibility claim with visible offer text, localised counterparts, summaries, terms and downloads. Record conflicting triggers or exceptions and the authority that can resolve them before editing. A recommendation for a date is never confirmation of availability.
 
 Index backing matters, but engines may combine their own crawlers, partner indexes, and user-triggered fetches. Treat a missing direct-crawler path as reduced eligibility, not proof that a URL can never surface through another source.
 

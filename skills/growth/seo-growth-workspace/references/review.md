@@ -118,7 +118,7 @@ A routine weekly run that opens and resolves no bet writes one screen in `report
 - **Discovery and choice:** demand-to-destination table, candidate comparison, strongest rejected alternative and capacity/interference decisions.
 - **Finished bets:** state with live proof or package location, distribution, conversion, baseline, success/kill rule and check date; remaining gate, owner and next action.
 - **Learning:** resolved bets, prediction tested and next changed choice.
-- **What else we checked:** remaining candidates and reasons.
+- **What else we checked:** remaining candidates and reasons. Include or link the [coverage table](coverage.md). For an answer audit, mark each surface observed, partial or unavailable and link the evidence.
 - **How this was made:** data windows, source dates, live query/country/language/time, actual lookups/costs, preparation effort, operator handoffs and limits.
 
 Append two to four prose sentences to `log.md`. Done when every chosen bet is finished, or the no-action decision is recorded with its reopening trigger, and report, focus, bets and log agree.

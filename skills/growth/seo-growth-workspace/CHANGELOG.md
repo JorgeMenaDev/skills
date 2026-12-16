@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.19.0
+
+- Check what assistants tell buyers alongside referral traffic. Record which answers were observable, compare claims across languages and terms, and trace each affected landing page to a measurable outcome.
+- Distinguish Google Business Profile campaign links and other UTM-tagged links from plain paths in Search Console reports without printing parameter values.
+
 ## 9.18.0
 
 - Give each independent reason to use a product its own route through search and conversion. Show how the parts work together as an option. Measure the first useful result separately from payment and retention.
