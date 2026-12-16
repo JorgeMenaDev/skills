@@ -40,7 +40,7 @@ npx skills@latest add JorgeMenaDev/skills --skill counsel
 
 ### `council`
 
-Three delegates from three providers review or advise in parallel, score the work out of 10, and re-review after fixes until all are satisfied (use `council` for multi-provider scored reviews; use `counsel` for a two-vendor adversarial critique of one architecture proposal). The chair keeps scope tight. In T3 Code it dispatches with `delegate_task`.
+Three providers review in parallel. Use `council 9` to request at least 9/10 from each reviewer in the same round. With `council` alone, rounds continue until all reviewers are satisfied. The chair keeps fixes in scope. T3 Code runs the reviews with `delegate_task`. For a two-vendor critique of one architecture proposal, use `counsel`.
 
 ```bash
 npx skills@latest add JorgeMenaDev/skills --skill council

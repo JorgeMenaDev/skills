@@ -1,7 +1,7 @@
 ---
 name: council
-description: Trigger this if the user says 'council'.
-version: 1.0.4
+description: Run a three-provider review for 'council' or a scored review with a target such as 'council 9'.
+version: 1.1.0
 metadata:
   credits:
     - idea: "Three delegates from three providers review until all are satisfied"
@@ -37,11 +37,15 @@ files while a delegate still reviews the same checkout. If the user's
 instructions mark a delegate as non-blocking, do not wait for it; treat a
 late result as feedback and do not record its score.
 
-For a code review, ask each delegate for a score out of 10.
+For code reviews and `council N`, ask each delegate for a score out of 10.
+In `council 9`, for example, each delegate must reach at least 9/10 in the
+same round. An average cannot satisfy the target. Ask reviewers to flag
+redundant or low-value tests. When direct proof covers a narrow fix or UI
+polish, do not deduct points just because it lacks a permanent test.
 Count each full review pass as one round.
 A fresh review after fixes starts a new round.
 
-If the work ends in a pull request, put the results in the PR description.
+Report the results in the thread. If there is a PR, also update its description.
 Put this section before the model and harness line at the end:
 
 ```markdown
@@ -60,12 +64,12 @@ If a delegate gives no score, write `no score`. Do not invent one.
 If the PR is open, edit the description. Do not post a comment for this.
 If there is no PR, put the same results in the final reply only.
 
-If you agree with their recommendations, make the changes and request a fresh
-review after. Continue this process until all delegates are satisfied with the
-outcome.
-
-Do not let repeated reviews result in scope creep. It is your job to fight to
-keep scope limited.
+Fix verified issues within scope, prove the changes, then start a fresh round.
+Finish when all required delegates meet the requested target, or when all are
+satisfied if no target was set. A missing score cannot meet a numeric target.
+If only nits or out-of-scope requests remain below target, report the gap and
+why you stopped. Never add tests or helpers just to raise a score. If review
+changes significantly increase PR size, stop and ask the user before continuing.
 
 ## Members
 
