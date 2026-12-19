@@ -32,7 +32,8 @@ Commands:
          JSON-LD @types, hreflang, internal links, robots.txt, sitemap URL count, and
          same-origin rendered assets checked against robots.txt (RFC 9309).
   check  Inspect a single snapshot for standalone defects (blocked rendered assets,
-         invalid JSON-LD, non-200 protected pages). Exits 1 on Fix now findings.
+         invalid JSON-LD, non-200 protected pages, hreflang sets without a self
+         reference or a return link). Exits 1 on Fix now findings.
   diff   Compare baseline.json against current.json. Exits 1 on Fix now regressions.
          Never overwrites baseline.json; re-baseline deliberately after review.`;
 }
@@ -456,6 +457,39 @@ export function checkSnapshot(snap) {
     if ((p.blockedAssets || []).length > 0) {
       const sample = p.blockedAssets.slice(0, 3).map((b) => `${b.path} (${b.rule})`).join(", ");
       findings.push(["Fix now", url, "blockedAssets", p.blockedAssets.length, sample]);
+    }
+  }
+  findings.push(...checkHreflang(snap.pages || {}));
+  return findings;
+}
+
+const sameUrl = (a, b) => Boolean(a && b) && a.replace(/\/$/, "") === b.replace(/\/$/, "");
+
+/**
+ * Hreflang sets must list the page itself and be confirmed by every target.
+ * Only captured targets are judged; an uncaptured target stays unknown.
+ */
+export function checkHreflang(pages) {
+  const findings = [];
+  const entries = Object.entries(pages);
+  const find = (href) => entries.find(([url, p]) => sameUrl(url, href) || sameUrl(p.finalUrl, href))?.[1];
+  for (const [url, p] of entries) {
+    const set = Object.entries(p.hreflang || {});
+    if (p.status !== 200 || set.length === 0) continue;
+    const self = p.canonical || p.finalUrl || url;
+    if (!set.some(([, href]) => sameUrl(href, self))) {
+      findings.push(["Fix next", url, "hreflang self", "missing", "the set does not list this page, so search engines may ignore it"]);
+    }
+    for (const [lang, href] of set) {
+      if (sameUrl(href, self)) continue;
+      const target = find(href);
+      if (!target) {
+        findings.push(["Worth doing", url, `hreflang ${lang}`, href, "target not in this snapshot: capture it to confirm the return link"]);
+      } else if (target.status !== 200) {
+        findings.push(["Fix next", url, `hreflang ${lang}`, href, `target answers ${target.status}`]);
+      } else if (!Object.values(target.hreflang || {}).some((back) => sameUrl(back, self))) {
+        findings.push(["Fix next", url, `hreflang ${lang}`, href, "target does not link back, so the pair may be ignored"]);
+      }
     }
   }
   return findings;

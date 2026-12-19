@@ -4,6 +4,7 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
+  checkHreflang,
   checkSnapshot,
   diffSnapshots,
   extractPageSignals,
@@ -117,4 +118,25 @@ test("CLI --dist mode snapshots built static HTML without network", async () => 
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("checkHreflang flags a missing self reference and a one-way pair, and leaves uncaptured targets unknown", () => {
+  const page = (hreflang) => ({ status: 200, finalUrl: "", canonical: "", hreflang });
+  const pages = {
+    "https://example.com/": { ...page({ es: "https://example.com/", en: "https://example.com/en" }), canonical: "https://example.com/" },
+    "https://example.com/en": { ...page({ en: "https://example.com/en" }), canonical: "https://example.com/en" },
+    "https://example.com/precios": { ...page({ en: "https://example.com/en/pricing" }), canonical: "https://example.com/precios" },
+    "https://example.com/guia": { ...page({ es: "https://example.com/guia/", en: "https://example.com/en/guide" }), canonical: "https://example.com/guia" },
+  };
+  const findings = checkHreflang(pages);
+  const about = (url) => findings.filter((f) => f[1] === url).map((f) => [f[0], f[2]]);
+  assert.deepEqual(about("https://example.com/"), [["Fix next", "hreflang en"]]);
+  assert.deepEqual(about("https://example.com/en"), []);
+  assert.deepEqual(about("https://example.com/precios"), [["Fix next", "hreflang self"], ["Worth doing", "hreflang en"]]);
+  assert.deepEqual(about("https://example.com/guia"), [["Worth doing", "hreflang en"]]);
+
+  const paired = structuredClone(pages);
+  paired["https://example.com/en"].hreflang.es = "https://example.com/";
+  assert.deepEqual(checkHreflang(paired).filter((f) => f[1] === "https://example.com/"), []);
+  assert.equal(checkSnapshot({ robotsStatus: 200, pages }).filter((f) => f[0] === "Fix now").length, 0);
 });

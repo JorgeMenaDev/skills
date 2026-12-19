@@ -22,6 +22,8 @@ Use this when SEO traffic needs a measurable path to signup, lead capture, booki
 
 If a form or CTA has no real destination, do not fake the conversion path. Log the blocker and recommend the smallest honest next step.
 
+After an attribution release, count outcome events since the release and report the share carrying each attribution field (source, entry page, campaign) by signup path. Fewer than 10 events is a sample: name the count and keep the share unknown for decisions. A field that stays empty on a path is a defect to reproduce, not a channel to infer.
+
 Do not treat analytics installation as conversion measurement. Distinguish pageviews flowing, CTA/action events firing, useful event properties, a real conversion destination, and admin/reporting proof.
 
 When `posthog-growth-workspace` is installed and the product has a verified PostHog project, use the PostHog Outcome Bridge below to add aggregate organic landing-page outcomes to the audit. This is decision evidence, not a requirement to replace the SEO-only workflow or to identify visitors.

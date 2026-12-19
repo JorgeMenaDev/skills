@@ -4,7 +4,7 @@ Use the evidence rules in SKILL.md. This reference adds AI-observation fields.
 
 Use for `authority` candidates that involve AI answers, for bets that aim at AI citations, and whenever the user asks how the site shows up in an assistant or AI search surface. AI visibility is part of ordinary organic growth work, not a separate mode.
 
-No special markup tricks exist for Google AI surfaces: AI Overviews and AI Mode use core Search systems, and Google says no AI-specific markup or files are required. This workflow is about access, extractability, and honest measurement, not a scoring model, preferred word count, or visibility forecast. For Google this is still SEO: crawlable helpful content, clear entities and visible proof. `llms.txt`, chunking and "AEO/GEO" tactics are unproven; label them so and never make them a gate.
+No special markup tricks exist for Google AI surfaces: AI Overviews and AI Mode use core Search systems, and Google says no AI-specific markup or files are required. This workflow is about access, extractability, and honest measurement, not a scoring model, preferred word count, or visibility forecast. For Google this is still SEO: crawlable helpful content, clear entities and visible proof. `llms.txt`, chunking and "AEO/GEO" tactics are unproven; label them so and never make them a gate. Agent setup is different: an agent that cannot discover sign-in cannot use the product, so check it with `scripts/agent-discovery.mjs` (see [data.md](data.md)).
 
 ## Before a change
 
