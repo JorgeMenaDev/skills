@@ -117,6 +117,7 @@ golden(
 );
 golden("serp", run("serp.mjs", ["--from-response", path.join(fixtures, "serp-saved.json")]), "serp.expected.md");
 golden("demand", run("demand.mjs", ["--from-response", path.join(fixtures, "demand-saved.json")]), "demand.expected.md");
+golden("agent-discovery", run("agent-discovery.mjs", ["--from-response", path.join(fixtures, "agent-discovery-saved.json")]), "agent-discovery.expected.md");
 check(run("review-data.mjs", ["--from-raw", path.join(fixtures, "review-raw.json")]).status !== 0, "review-data: --brand is required");
 check(run("check-focus.mjs", [path.join(fixtures, "focus-ok")]).status === 0, "check-focus: a complete workspace passes");
 const focusGap = run("check-focus.mjs", [fixtures]);

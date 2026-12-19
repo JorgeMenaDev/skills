@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.20.0
+
+- New `scripts/agent-discovery.mjs` checks what an MCP client sees without credentials: the 401 challenge, protected-resource metadata at the path-suffixed and root well-known URLs, PKCE and dynamic registration on the sign-in server, `llms.txt` links and the official MCP Registry's latest remote. Why: on 17 Dec 2026 andypartner.com served the path-suffixed metadata but 404 at the root, so a client that tries only the root could not sign in, and no review step caught it.
+- `seo-diff.mjs check` flags hreflang sets without a self reference or a return link, and lists targets missing from the snapshot as unknown. Why: the 19 Dec 2026 Andy crawl of 213 pages found an English page served outside the sitemap, which the previous check passed silently.
+- After an attribution release, report each field's coverage on outcome events by signup path, and keep fewer than 10 events as a sample. Why: after Andy's 14 Dec 2026 entry-page release, 1 of 2 web signups carried the field, and no step asked for its coverage.
+
 ## 9.19.0
 
 - Check what assistants tell buyers alongside referral traffic. Record which answers were observable, compare claims across languages and terms, and trace each affected landing page to a measurable outcome.

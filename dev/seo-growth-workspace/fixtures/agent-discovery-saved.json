@@ -1,0 +1,16 @@
+{
+ "mcp": "https://app.example.com/api/mcp",
+ "site": "https://example.com",
+ "registryName": "io.github.example/app",
+ "initialize": { "url": "https://app.example.com/api/mcp", "status": 401, "wwwAuthenticate": "Bearer resource_metadata=\"https://app.example.com/.well-known/oauth-protected-resource/api/mcp\"", "body": "{}" },
+ "resourceMetadata": {
+  "https://app.example.com/.well-known/oauth-protected-resource/api/mcp": { "status": 200, "body": "{\"resource\":\"https://app.example.com/api/mcp\",\"authorization_servers\":[\"https://auth.example.com\"]}" },
+  "https://app.example.com/.well-known/oauth-protected-resource": { "status": 404, "body": "not found" }
+ },
+ "authorizationServer": {
+  "https://auth.example.com/.well-known/oauth-authorization-server": { "status": 200, "body": "{\"issuer\":\"https://auth.example.com\",\"code_challenge_methods_supported\":[\"S256\"]}" },
+  "https://auth.example.com/.well-known/openid-configuration": { "status": 404, "body": "" }
+ },
+ "llms": { "status": 200, "body": "# Example", "links": { "https://example.com/docs": 200, "https://app.example.com/api/mcp": 401, "https://example.com/old-guide": 404 } },
+ "registry": { "status": 200, "body": "{\"servers\":[{\"server\":{\"name\":\"io.github.example/app\",\"version\":\"1.0.0\",\"remotes\":[{\"url\":\"https://app.example.com/api/mcp\"}]},\"_meta\":{\"io.modelcontextprotocol.registry/official\":{\"isLatest\":false}}},{\"server\":{\"name\":\"io.github.example/app\",\"version\":\"1.1.0\",\"remotes\":[{\"url\":\"https://app.example.com/api/legacy\"}]},\"_meta\":{\"io.modelcontextprotocol.registry/official\":{\"isLatest\":true}}}]}" }
+}
