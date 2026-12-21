@@ -1,7 +1,7 @@
 ---
 name: council
 description: Run a three-provider review for 'council' or a scored review with a target such as 'council 9'.
-version: 1.1.0
+version: 1.1.1
 metadata:
   credits:
     - idea: "Three delegates from three providers review until all are satisfied"
@@ -55,7 +55,7 @@ Rounds: 2
 
 | Delegate | Round 1 | Round 2 |
 | --- | --- | --- |
-| Claude Opus 5.5 | 7/10 | 9/10 |
+| Claude Opus 5.6 | 7/10 | 9/10 |
 | GPT-6.3 Astra | 8/10 | 10/10 |
 | Gemini 4 Neon | 7/10 | 9/10 |
 ```
@@ -75,7 +75,7 @@ changes significantly increase PR size, stop and ask the user before continuing.
 
 Use these three providers at high reasoning effort unless the user specifies other members. Keep GPT on review and research tasks. Route Claude through the pool and Gemini through Antigravity.
 
-- Claude Opus 5.5: `{providerInstanceId: "claudePool", model: "claude-opus-5-5", options: {effort: "high"}}`
+- Claude Opus 5.6: `{providerInstanceId: "claudePool", model: "claude-opus-5-6", options: {effort: "high"}}`
 - GPT-6.3 Astra: `{providerInstanceId: "codex", model: "gpt-6.3-astra", options: {reasoningEffort: "high"}}`
 - Gemini 4 Neon: `{providerInstanceId: "antigravity", model: "gemini-4-neon", options: {thought_level: "high"}}`
 
