@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.21.0
+
+- The monthly outside-demand check can end in up to five [rankable keywords](references/content-ops.md#rankable-keywords): volume, difficulty, who ranks and the first fix, after a buyer, page-one and owner-decision filter. Why: a "good volume, low difficulty" prompt tried on three sites on 22 Dec 2026 offered "gmail crear cuenta" to a chatbot product, scored "instagram mcp" at difficulty 0 while GitHub and Meta held page one, and led with hill pages the owner holds back for a safety check.
+- `demand.mjs` shows keyword difficulty, which it used to drop from data already paid for. New `--ranked <domain>` lists what a site or rival ranks for, `--difficulty` sizes exact phrases, and `--max-difficulty` narrows long lists.
+- `serp.mjs --strength` scores each ranking site against the domain. The script now reports its cost and labels forum and video results `unknown site` instead of printing a made-up host.
+
 ## 9.20.0
 
 - New `scripts/agent-discovery.mjs` checks what an MCP client sees without credentials: the 401 challenge, protected-resource metadata at the path-suffixed and root well-known URLs, PKCE and dynamic registration on the sign-in server, `llms.txt` links and the official MCP Registry's latest remote. Why: on 17 Dec 2026 andypartner.com served the path-suffixed metadata but 404 at the root, so a client that tries only the root could not sign in, and no review step caught it.
