@@ -138,6 +138,8 @@ check(run("demand.mjs", ["--suggest", "a,b", "--dry-run"]).status !== 0, "demand
 const rankedDry = run("demand.mjs", ["--ranked", "https://www.rival.io/blog", "--max-difficulty", "20", "--dry-run"]);
 check(rankedDry.status === 0 && JSON.parse(rankedDry.stdout).body[0].target === "rival.io" && JSON.parse(rankedDry.stdout).body[0].filters[0][0].startsWith("keyword_data."), "demand --ranked --dry-run builds a filtered request for the bare domain");
 check(run("serp.mjs", ["--q", "widget", "--strength", "--dry-run"]).status !== 0, "serp --strength needs --domain");
+check(run("serp.mjs", ["--q", "widget", "--domain", "https://example.com/", "--dry-run"]).stderr.includes("bare domain"), "serp refuses a full web address as --domain");
+check(run("serp.mjs", ["--q", "widget", "--domain=example.com", "--dry-run"]).status !== 0, "serp refuses --flag=value instead of ignoring it");
 check(run("gsc-fetch.mjs", ["--site", "sc-domain:example.com", "--start", "2026-01-01", "--end", "2026-01-02", "--dimensions", "bogus"]).status !== 0, "gsc-fetch: unknown dimensions are rejected");
 
 // --- 6. retired v7 machinery ---
