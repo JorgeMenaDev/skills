@@ -117,6 +117,8 @@ golden(
 );
 golden("serp", run("serp.mjs", ["--from-response", path.join(fixtures, "serp-saved.json")]), "serp.expected.md");
 golden("demand", run("demand.mjs", ["--from-response", path.join(fixtures, "demand-saved.json")]), "demand.expected.md");
+golden("demand --ranked", run("demand.mjs", ["--from-response", path.join(fixtures, "demand-ranked-saved.json")]), "demand-ranked.expected.md");
+golden("serp --strength", run("serp.mjs", ["--from-response", path.join(fixtures, "serp-strength-saved.json")]), "serp-strength.expected.md");
 golden("agent-discovery", run("agent-discovery.mjs", ["--from-response", path.join(fixtures, "agent-discovery-saved.json")]), "agent-discovery.expected.md");
 check(run("review-data.mjs", ["--from-raw", path.join(fixtures, "review-raw.json")]).status !== 0, "review-data: --brand is required");
 check(run("check-focus.mjs", [path.join(fixtures, "focus-ok")]).status === 0, "check-focus: a complete workspace passes");
@@ -133,6 +135,9 @@ check(run("demand.mjs", ["--keywords", "a", "--seeds", "b", "--dry-run"]).status
 const suggestDry = run("demand.mjs", ["--suggest", "f30", "--location", "2152", "--language", "es", "--dry-run"]);
 check(suggestDry.status === 0 && JSON.parse(suggestDry.stdout).body[0].keyword === "f30" && JSON.parse(suggestDry.stdout).endpoint.includes("keyword_suggestions"), "demand --suggest --dry-run builds a Labs suggestions request");
 check(run("demand.mjs", ["--suggest", "a,b", "--dry-run"]).status !== 0, "demand --suggest takes one seed");
+const rankedDry = run("demand.mjs", ["--ranked", "https://www.rival.io/blog", "--max-difficulty", "20", "--dry-run"]);
+check(rankedDry.status === 0 && JSON.parse(rankedDry.stdout).body[0].target === "rival.io" && JSON.parse(rankedDry.stdout).body[0].filters[0][0].startsWith("keyword_data."), "demand --ranked --dry-run builds a filtered request for the bare domain");
+check(run("serp.mjs", ["--q", "widget", "--strength", "--dry-run"]).status !== 0, "serp --strength needs --domain");
 check(run("gsc-fetch.mjs", ["--site", "sc-domain:example.com", "--start", "2026-01-01", "--end", "2026-01-02", "--dimensions", "bogus"]).status !== 0, "gsc-fetch: unknown dimensions are rejected");
 
 // --- 6. retired v7 machinery ---

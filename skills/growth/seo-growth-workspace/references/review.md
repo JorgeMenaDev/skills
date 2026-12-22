@@ -50,7 +50,7 @@ Before a check date, verify delivery or leading signals when they could change a
 
 Before comparing candidates, follow [coverage.md](coverage.md) for the chosen scope. A material change of positioning or release reopens affected areas even without an active bet. Check the most consequential gap within the site's budget. Respect maintenance, pauses and separate approval gates in both scopes.
 
-Monthly, or when the focus changes or a bet needs it, an active growth review adds a bounded outside-demand check: evidence from beyond the site's own Search Console. Weekly runs reuse the last one. Reuse relevant research under 30 days old, naming the outside source and what it changes this cycle. Sources: real buyer questions and objections, live results, competitor page types, market or language demand, tools people use and earned distribution opportunities. [competitor-profiling.md](competitor-profiling.md) sizes this check; a full profile is for when its extra evidence can change a bet.
+Monthly, or when the focus changes or a bet needs it, an active growth review adds a bounded outside-demand check: evidence from beyond the site's own Search Console. Weekly runs reuse the last one. Reuse relevant research under 30 days old, naming the outside source and what it changes this cycle. Sources: real buyer questions and objections, live results, competitor page types, market or language demand, tools people use and earned distribution opportunities. [competitor-profiling.md](competitor-profiling.md) sizes this check; a full profile is for when its extra evidence can change a bet. When new or better pages could be the next bet, include the [rankable keywords](content-ops.md#rankable-keywords) table.
 
 In that run's report, keep a small demand-to-destination table. Reuse recent rows when the focus is unchanged:
 
@@ -79,7 +79,7 @@ Compare the credible candidates the evidence supports, with no quota; every row 
 
 **Judgment method**, the same for every kind and every reference that chooses work: business fit, demand evidence, distinctive value, mechanism, plausible gain, confidence and effort/capacity. Label evidence and size scenarios with their assumptions. Navigational demand for another site's login rarely sends visitors to a third-party page; size it near zero unless the page serves that exact task.
 
-Run only the lookup that can change the ranking: a live result check for a ranking claim; a volume estimate for an unmeasured keyword gap when it would change the choice. Reuse `research.md`; default budget is ten live checks and one demand request unless `context.md` sets another.
+Run only the lookup that can change the ranking: a live result check for a ranking claim; a volume estimate for an unmeasured keyword gap when it would change the choice. Reuse `research.md`; default budget is ten live checks and one demand request, plus the monthly [rankable keywords](content-ops.md#rankable-keywords) budget, unless `context.md` sets another.
 
 Judge URL groups using URLs, clicks, clicks per URL per month, age, completed observation windows, purpose and qualified outcomes. A content lane that fails the qualified-outcome gate in [content-ops.md](content-ops.md) pauses. Decide keep, cut or re-point with reasons; young pages and conversion-support pages need context.
 

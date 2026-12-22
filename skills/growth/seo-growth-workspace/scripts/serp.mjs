@@ -5,6 +5,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ENDPOINT = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
+const RANKS_ENDPOINT = "https://api.dataforseo.com/v3/backlinks/bulk_ranks/live";
+// A ranking site counts as near the domain's strength up to this many points above it.
+const NEAR = 10;
 const FEATURES = ["aiOverview", "answerBox", "knowledgeGraph", "peopleAlsoAsk", "topStories", "videos", "images", "places", "shopping"];
 // DataForSEO result types, mapped to the feature names saved files already use.
 const FEATURE_TYPES = {
@@ -32,7 +35,7 @@ const LOCATIONS = { cl: 2152, gb: 2826, uk: 2826, us: 2840, mx: 2484, es: 2724, 
 function usage() {
   return `Usage:
   DATAFORSEO_LOGIN=... DATAFORSEO_PASSWORD=... node serp.mjs --q "acreditación pronexo" [--q "..."] \\
-      [--queries-file queries.txt] --gl cl --hl es --domain acredix.cl [--num 10] [--out reports/data/serp-YYYY-MM-DD]
+      [--queries-file queries.txt] --gl cl --hl es --domain acredix.cl [--num 10] [--strength] [--out reports/data/serp-YYYY-MM-DD]
 
   node serp.mjs --from-response reports/data/serp-YYYY-MM-DD.json
 
@@ -43,6 +46,9 @@ domain ranks among organic results, the top organic results, and which result fe
 --q              A query; repeatable. --queries-file reads one query per line.
 --gl / --hl      Google country and interface language (for example cl / es, gb / en).
 --location       DataForSEO location code, when --gl is not in the built-in list.
+--strength       Also score each ranking site and --domain from 0 to 100 by the links pointing at
+                 it (DataForSEO rank, one extra paid request), and count the page-one sites at
+                 most ${NEAR} points above the domain. 0 means few or no known links. This is not Ahrefs DR.
 --device         desktop (default) or mobile.
 --domain         Domain to locate (subdomains count as the same site).
 --num            Organic results per page (default 10).
@@ -87,7 +93,26 @@ function resultHost(result) {
   const host = hostOf(result.link);
   if (host !== "google.com" || !result.displayedLink) return host;
   const shown = result.displayedLink.split(" ")[0];
-  return hostOf(shown.includes("://") ? shown : `https://${shown}`) || host;
+  const shownHost = hostOf(shown.includes("://") ? shown : `https://${shown}`);
+  // Forum and video results show "90+ comments" or "Más de 20 comentarios" there instead of a site.
+  return isSite(shownHost) ? shownHost : "unknown site";
+}
+
+const isSite = (host) => /^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(host);
+
+// Scores for the sites in the saved results, or null when --strength was not used.
+async function fetchStrength(results, domain, auth) {
+  const hosts = results.flatMap(({ response }) => (response.organic ?? []).map(resultHost));
+  const targets = [...new Set([domain.replace(/^www\./, ""), ...hosts])].filter(isSite).slice(0, 1000);
+  const response = await fetch(RANKS_ENDPOINT, {
+    method: "POST",
+    headers: { authorization: auth, "content-type": "application/json" },
+    body: JSON.stringify([{ targets, rank_scale: "one_hundred" }]),
+  });
+  const payload = await response.json().catch(() => ({}));
+  const task = payload.tasks?.[0];
+  if (!response.ok || task?.status_code !== 20000) return { error: task?.status_message ?? `HTTP ${response.status}`, cost: payload.cost ?? 0 };
+  return { scores: Object.fromEntries((task.result?.[0]?.items ?? []).map((item) => [item.target, item.rank])), cost: payload.cost ?? 0 };
 }
 
 function matchesDomain(result, domain) {
@@ -114,15 +139,24 @@ function toResults(items) {
 
 export function render(saved) {
   const out = [`# Live results: ${saved.domain || "no domain"} (${saved.gl}/${saved.hl})`, "", `Fetched: ${saved.fetchedAt}. One sample per query; not a baseline.`, ""];
-  out.push("| Query | Domain position | Domain URL | Features | Top 3 |");
-  out.push("| --- | --- | --- | --- | --- |");
+  const scores = saved.strength?.scores;
+  const own = scores?.[saved.domain?.replace(/^www\./, "")];
+  const scored = (host) => (scores ? `${host} (${scores[host] ?? "unknown"})` : host);
+  if (Number.isFinite(saved.cost)) out.push(`Cost reported: ${Number(saved.cost.toFixed(4))} USD.`, "");
+  if (scores) out.push(`Strength in brackets: DataForSEO rank, 0 to 100, estimate. ${saved.domain || "No domain"}: ${own ?? "unknown"}.`, "");
+  if (saved.strength?.error) out.push(`Strength lookup failed: ${saved.strength.error}`, "");
+  out.push(`| Query | Domain position | Domain URL | Features | Top 3 |${scores ? " Page-one sites near our strength |" : ""}`);
+  out.push(`| --- | --- | --- | --- | --- |${scores ? " --- |" : ""}`);
   for (const { q, response } of saved.results) {
     const organic = Array.isArray(response?.organic) ? [...response.organic].sort((a, b) => a.position - b.position) : [];
     const hit = saved.domain ? organic.find((result) => matchesDomain(result, saved.domain)) : undefined;
     const position = hit ? `#${hit.position} (page ${Math.ceil(hit.position / 10)})` : `not in first ${organic.length}`;
     const features = FEATURES.filter((feature) => response?.[feature]).join(", ");
-    const top = organic.slice(0, 3).map(resultHost).join(", ");
-    out.push(`| ${q.replaceAll("|", "/")} | ${response?.error ? "lookup failed" : position} | ${hit && hostOf(hit.link) === "google.com" ? (hit.displayedLink ?? "") : (hit?.link ?? "")} | ${features} | ${top} |`);
+    const top = organic.slice(0, 3).map((result) => scored(resultHost(result))).join(", ");
+    const pageOne = [...new Set(organic.filter((result) => result.position <= 10 && !matchesDomain(result, saved.domain || "-")).map(resultHost))];
+    const near = Number.isFinite(own) ? pageOne.filter((host) => scores[host] <= own + NEAR) : null;
+    const nearCell = !scores ? "" : ` ${near ? `${near.length} of ${pageOne.length}${near.length > 0 ? `: ${near.map(scored).join(", ")}` : ""}` : "unknown"} |`;
+    out.push(`| ${q.replaceAll("|", "/")} | ${response?.error ? "lookup failed" : position} | ${hit && hostOf(hit.link) === "google.com" ? (hit.displayedLink ?? "") : (hit?.link ?? "")} | ${features} | ${top} |${nearCell}`);
   }
   out.push("");
   const wrapped = saved.results.flatMap(({ q, response }) => {
@@ -135,7 +169,7 @@ export function render(saved) {
     const organic = Array.isArray(response?.organic) ? [...response.organic].sort((a, b) => a.position - b.position) : [];
     out.push(`## ${q}`, "");
     if (response?.error) out.push(`Lookup failed: ${response.error}`);
-    for (const result of organic.slice(0, 10)) out.push(`${result.position}. ${resultHost(result)} ${result.title ?? ""}`.trim());
+    for (const result of organic.slice(0, 10)) out.push(`${result.position}. ${scored(resultHost(result))} ${result.title ?? ""}`.trim());
     const questions = (response?.peopleAlsoAsk ?? []).map((item) => item.question).filter(Boolean);
     if (questions.length > 0) out.push("", `People also ask: ${questions.join(" · ")}`);
     out.push("");
@@ -162,6 +196,8 @@ async function main() {
   const domain = argValue("--domain") ?? "";
   const num = Number(argValue("--num") ?? 10);
   const pages = Math.max(1, Number(argValue("--pages") ?? 1));
+  const strengthWanted = process.argv.includes("--strength");
+  if (strengthWanted && !domain) throw new Error("--strength compares page one with --domain; pass both.");
   if (queries.length === 0) throw new Error(`At least one --q is required.\n\n${usage()}`);
 
   const location = Number(argValue("--location") ?? LOCATIONS[gl.toLowerCase()]);
@@ -169,7 +205,7 @@ async function main() {
   const device = argValue("--device") ?? "desktop";
   const bodies = queries.map((q) => ({ keyword: q, location_code: location, language_code: hl, device, depth: num * pages, resolve_poisoned_results: true }));
   if (process.argv.includes("--dry-run")) {
-    console.log(JSON.stringify({ endpoint: ENDPOINT, bodies }, null, 2));
+    console.log(JSON.stringify({ endpoint: ENDPOINT, bodies, ...(strengthWanted ? { strength: RANKS_ENDPOINT } : {}) }, null, 2));
     return;
   }
   const { DATAFORSEO_LOGIN: login, DATAFORSEO_PASSWORD: password } = process.env;
@@ -177,6 +213,7 @@ async function main() {
   const auth = `Basic ${Buffer.from(`${login}:${password}`).toString("base64")}`;
 
   const results = [];
+  let cost = 0;
   for (const body of bodies) {
     const response = await fetch(ENDPOINT, {
       method: "POST",
@@ -184,13 +221,16 @@ async function main() {
       body: JSON.stringify([body]),
     });
     const payload = await response.json().catch(() => ({}));
+    cost += payload.cost ?? 0;
     const task = payload.tasks?.[0];
     const failed = !response.ok ? `HTTP ${response.status}${payload.status_message ? `: ${payload.status_message}` : ""}`
       : task?.status_code !== 20000 ? `${task?.status_code}: ${task?.status_message}` : null;
     results.push({ q: body.keyword, response: failed ? { error: failed } : toResults(task.result?.[0]?.items ?? []) });
   }
 
-  const saved = { fetchedAt: new Date().toISOString(), source: "dataforseo", resolved: true, domain, gl, hl, device, num, pages, results };
+  const strength = strengthWanted ? await fetchStrength(results, domain, auth) : undefined;
+  cost += strength?.cost ?? 0;
+  const saved = { fetchedAt: new Date().toISOString(), source: "dataforseo", resolved: true, domain, gl, hl, device, num, pages, cost, results, strength };
   const text = render(saved);
   const out = argValue("--out");
   if (out) {

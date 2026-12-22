@@ -47,6 +47,21 @@ Use this when competitors rank for useful demand that the target does not yet ca
 
 Actions: keep, refresh, create, merge, improve queued content, add internal links or defer. Keep only topics with product fit, buyer intent and a plausible route to ranking or conversion.
 
+### Rankable keywords
+
+A shortlist of at most five phrases this site could realistically rank for. An empty list is a valid result. Budget: about US$0.30 a site, at most once a month.
+
+1. **Collect.** Run `demand.mjs --ranked` on the site and on two rivals that recur in its live results, adding `--max-difficulty` for a large rival. Add `--suggest` for what the buyer handles or asks for. `--seeds` drifts: seeds about WhatsApp chatbots returned "gmail crear cuenta".
+2. **Filter by buyer and owner.** Keep a phrase when a likely customer would type it to do a job the offer serves. Then check it against `strategy.md` (not winnable, paused lanes), open bets, and any hold recorded in the site's own code or docs, such as pages waiting for a safety or legal check.
+3. **Read page one.** Run `serp.mjs --strength` on up to ten survivors. Keep a phrase when at least two sites near our strength rank with a kind of page we can make. Difficulty only orders the queue: "instagram mcp" scored 0 with GitHub, Meta and Zapier on page one. Shops, official portals or videos filling the page mean a different intent.
+4. **Open our page.** Read the live page that should rank and its Search Console row before naming a fix. When it already answers the phrase, the fix is links, authority or nothing.
+5. **Write the table.**
+
+| Keyword | Volume / month | Difficulty | Who ranks (strength) | Our page and position | First fix |
+| --- | --- | --- | --- | --- | --- |
+
+Label volume, difficulty and strength as estimates with market and date. Rows are candidates for [review.md](review.md) step 4 and open no bet by themselves.
+
 ## Utility / Free Tool Pages
 
 When competitor or keyword research shows task-completion demand, consider a real utility page before a blog post. Good candidates are calculators, generators, checkers, formatters, analyzers, templates, or curated examples that solve the query on-page and naturally lead to the product.
