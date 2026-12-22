@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.21.1
+
+- `serp.mjs` refuses a `--domain` that is a full web address, before any paid request. Why: the 9.21.0 check found that `https://example.com/` ran the paid lookups and then reported the site as absent.
+
 ## 9.21.0
 
 - The monthly outside-demand check can end in up to five [rankable keywords](references/content-ops.md#rankable-keywords): volume, difficulty, who ranks and the first fix, after a buyer, page-one and owner-decision filter. Why: a "good volume, low difficulty" prompt tried on three sites on 22 Dec 2026 offered "gmail crear cuenta" to a chatbot product, scored "instagram mcp" at difficulty 0 while GitHub and Meta held page one, and led with hill pages the owner holds back for a safety check.

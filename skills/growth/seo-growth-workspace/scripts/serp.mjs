@@ -52,7 +52,7 @@ domain ranks among organic results, the top organic results, and which result fe
                  it (DataForSEO rank, one extra paid request), and count the page-one sites within
                  reach: at most ${NEAR} points above the domain, or ${WEAK} and under. 0 means few or no known links. This is not Ahrefs DR.
 --device         desktop (default) or mobile.
---domain         Domain to locate (subdomains count as the same site).
+--domain         Bare domain to locate, such as example.com (subdomains count as the same site).
 --num            Organic results per page (default 10).
 --pages          Result pages per query (default 1). Depth is --num x --pages. Keep it at 30 or
                  less: a deeper sample writes an impression into Search Console at that depth.
@@ -198,6 +198,7 @@ async function main() {
   const domain = argValue("--domain") ?? "";
   const num = Number(argValue("--num") ?? 10);
   const pages = Math.max(1, Number(argValue("--pages") ?? 1));
+  if (domain && !isSite(domain.toLowerCase())) throw new Error(`--domain takes a bare domain such as example.com, not "${domain}". Nothing was sent.`);
   const strengthWanted = process.argv.includes("--strength");
   if (strengthWanted && !domain) throw new Error("--strength compares page one with --domain; pass both.");
   if (queries.length === 0) throw new Error(`At least one --q is required.\n\n${usage()}`);
