@@ -37,6 +37,7 @@ Search demand estimates from DataForSEO (Google Ads data, pay per request).
 --difficulty     Exact phrases (up to 700) with volume and difficulty (DataForSEO Labs).
 --ranked         One domain; returns up to 200 phrases it ranks for in this market, by volume,
                  with its position and page (DataForSEO Labs). Use it on the site and on rivals.
+                 Phrases sharing a page and a volume are close variants and print as one row.
 --max-difficulty With --suggest or --ranked: only phrases at or below this difficulty. Phrases
                  without a difficulty are left out.
 --location       DataForSEO location code: 2152 Chile, 2826 United Kingdom, 2840 United States,
@@ -121,14 +122,20 @@ export function render(saved) {
   const sorted = [...rows]
     .filter((row) => EXACT_MODES.has(saved.mode) || (row.search_volume ?? 0) >= minVolume)
     .sort((a, b) => (b.search_volume ?? -1) - (a.search_volume ?? -1) || String(a.keyword).localeCompare(String(b.keyword)));
+  const variants = new Map();
+  const groupOf = (row) => `${row.page} ${row.search_volume}`;
+  if (ranked) for (const row of sorted) variants.set(groupOf(row), (variants.get(groupOf(row)) ?? 0) + 1);
   for (const row of sorted) {
+    const count = ranked ? variants.get(groupOf(row)) : 1;
+    if (count === 0) continue;
+    if (ranked) variants.set(groupOf(row), 0);
     const volume = Number.isFinite(row.search_volume) ? row.search_volume.toLocaleString("en-US") : "below reported threshold";
     const cpc = Number.isFinite(row.cpc) ? row.cpc.toFixed(2) : "";
     const extra = [
       ...(labs ? [row.difficulty ?? "unknown", Number.isFinite(row.linkingSites) ? row.linkingSites.toFixed(1) : "unknown"] : []),
       ...(ranked ? [row.position ?? "", row.page ?? ""] : []),
     ].map((value) => ` ${value} |`).join("");
-    out.push(`| ${String(row.keyword).replaceAll("|", "/")} | ${volume} |${extra} ${cpc} | ${row.competition ?? ""} | ${trend(row.monthly_searches)} |`);
+    out.push(`| ${String(row.keyword).replaceAll("|", "/")}${count > 1 ? ` (+${count - 1} variants)` : ""} | ${volume} |${extra} ${cpc} | ${row.competition ?? ""} | ${trend(row.monthly_searches)} |`);
   }
   if (EXACT_MODES.has(saved.mode)) {
     const returned = new Set(rows.map((row) => String(row.keyword).toLowerCase()));

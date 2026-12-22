@@ -6,8 +6,10 @@ import { fileURLToPath } from "node:url";
 
 const ENDPOINT = "https://api.dataforseo.com/v3/serp/google/organic/live/advanced";
 const RANKS_ENDPOINT = "https://api.dataforseo.com/v3/backlinks/bulk_ranks/live";
-// A ranking site counts as near the domain's strength up to this many points above it.
+// A page-one site counts as within reach up to NEAR points above the domain, and always up to WEAK. Without the floor a
+// new site at 0 rejects pages held by small blogs at 13 to 26, though such sites do rank (three-site run, 22 Dec 2026).
 const NEAR = 10;
+const WEAK = 30;
 const FEATURES = ["aiOverview", "answerBox", "knowledgeGraph", "peopleAlsoAsk", "topStories", "videos", "images", "places", "shopping"];
 // DataForSEO result types, mapped to the feature names saved files already use.
 const FEATURE_TYPES = {
@@ -47,8 +49,8 @@ domain ranks among organic results, the top organic results, and which result fe
 --gl / --hl      Google country and interface language (for example cl / es, gb / en).
 --location       DataForSEO location code, when --gl is not in the built-in list.
 --strength       Also score each ranking site and --domain from 0 to 100 by the links pointing at
-                 it (DataForSEO rank, one extra paid request), and count the page-one sites at
-                 most ${NEAR} points above the domain. 0 means few or no known links. This is not Ahrefs DR.
+                 it (DataForSEO rank, one extra paid request), and count the page-one sites within
+                 reach: at most ${NEAR} points above the domain, or ${WEAK} and under. 0 means few or no known links. This is not Ahrefs DR.
 --device         desktop (default) or mobile.
 --domain         Domain to locate (subdomains count as the same site).
 --num            Organic results per page (default 10).
@@ -145,7 +147,7 @@ export function render(saved) {
   if (Number.isFinite(saved.cost)) out.push(`Cost reported: ${Number(saved.cost.toFixed(4))} USD.`, "");
   if (scores) out.push(`Strength in brackets: DataForSEO rank, 0 to 100, estimate. ${saved.domain || "No domain"}: ${own ?? "unknown"}.`, "");
   if (saved.strength?.error) out.push(`Strength lookup failed: ${saved.strength.error}`, "");
-  out.push(`| Query | Domain position | Domain URL | Features | Top 3 |${scores ? " Page-one sites near our strength |" : ""}`);
+  out.push(`| Query | Domain position | Domain URL | Features | Top 3 |${scores ? " Page-one sites within reach |" : ""}`);
   out.push(`| --- | --- | --- | --- | --- |${scores ? " --- |" : ""}`);
   for (const { q, response } of saved.results) {
     const organic = Array.isArray(response?.organic) ? [...response.organic].sort((a, b) => a.position - b.position) : [];
@@ -154,7 +156,7 @@ export function render(saved) {
     const features = FEATURES.filter((feature) => response?.[feature]).join(", ");
     const top = organic.slice(0, 3).map((result) => scored(resultHost(result))).join(", ");
     const pageOne = [...new Set(organic.filter((result) => result.position <= 10 && !matchesDomain(result, saved.domain || "-")).map(resultHost))];
-    const near = Number.isFinite(own) ? pageOne.filter((host) => scores[host] <= own + NEAR) : null;
+    const near = Number.isFinite(own) ? pageOne.filter((host) => scores[host] <= Math.max(own + NEAR, WEAK)) : null;
     const nearCell = !scores ? "" : ` ${near ? `${near.length} of ${pageOne.length}${near.length > 0 ? `: ${near.map(scored).join(", ")}` : ""}` : "unknown"} |`;
     out.push(`| ${q.replaceAll("|", "/")} | ${response?.error ? "lookup failed" : position} | ${hit && hostOf(hit.link) === "google.com" ? (hit.displayedLink ?? "") : (hit?.link ?? "")} | ${features} | ${top} |${nearCell}`);
   }

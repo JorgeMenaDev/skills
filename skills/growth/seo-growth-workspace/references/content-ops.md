@@ -53,7 +53,7 @@ A shortlist of at most five phrases this site could realistically rank for. An e
 
 1. **Collect.** Run `demand.mjs --ranked` on the site and on two rivals that recur in its live results, adding `--max-difficulty` for a large rival. Add `--suggest` for what the buyer handles or asks for. `--seeds` drifts: seeds about WhatsApp chatbots returned "gmail crear cuenta".
 2. **Filter by buyer and owner.** Keep a phrase when a likely customer would type it to do a job the offer serves. Then check it against `strategy.md` (not winnable, paused lanes), open bets, and any hold recorded in the site's own code or docs, such as pages waiting for a safety or legal check.
-3. **Read page one.** Run `serp.mjs --strength` on up to ten survivors. Keep a phrase when at least two sites near our strength rank with a kind of page we can make. Difficulty only orders the queue: "instagram mcp" scored 0 with GitHub, Meta and Zapier on page one. Shops, official portals or videos filling the page mean a different intent.
+3. **Read page one.** Run `serp.mjs --strength` on up to ten survivors. Keep a phrase when at least two sites within reach rank with a kind of page we can make. Difficulty only orders the queue: "instagram mcp" scored 0 with GitHub, Meta and Zapier on page one. Shops, official portals or videos filling the page mean a different intent.
 4. **Open our page.** Read the live page that should rank and its Search Console row before naming a fix. When it already answers the phrase, the fix is links, authority or nothing.
 5. **Write the table.**
 
