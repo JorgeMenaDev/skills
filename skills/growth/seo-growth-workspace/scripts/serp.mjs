@@ -152,7 +152,7 @@ export function render(saved) {
   for (const { q, response } of saved.results) {
     const organic = Array.isArray(response?.organic) ? [...response.organic].sort((a, b) => a.position - b.position) : [];
     const hit = saved.domain ? organic.find((result) => matchesDomain(result, saved.domain)) : undefined;
-    const position = hit ? `#${hit.position} (page ${Math.ceil(hit.position / 10)})` : `not in first ${organic.length}`;
+    const position = hit ? `#${hit.position} (page ${hit.page ?? Math.ceil(hit.position / 10)})` : `not in first ${organic.length}`;
     const features = FEATURES.filter((feature) => response?.[feature]).join(", ");
     const top = organic.slice(0, 3).map((result) => scored(resultHost(result))).join(", ");
     const pageOne = [...new Set(organic.filter((result) => (result.page ? result.page === 1 : result.position <= 10) && !matchesDomain(result, saved.domain || "-")).map(resultHost))];

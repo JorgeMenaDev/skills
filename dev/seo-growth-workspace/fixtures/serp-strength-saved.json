@@ -72,6 +72,27 @@
      }
     ]
    }
+  },
+  {
+   "q": "short page one",
+   "response": {
+    "organic": [
+     {
+      "position": 1,
+      "page": 1,
+      "link": "https://small.net/",
+      "title": "Small",
+      "displayedLink": "https://small.net"
+     },
+     {
+      "position": 9,
+      "page": 2,
+      "link": "https://example.com/short",
+      "title": "Ours",
+      "displayedLink": "https://example.com"
+     }
+    ]
+   }
   }
  ],
  "strength": {
