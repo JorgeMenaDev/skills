@@ -8,7 +8,7 @@ Strength in brackets: DataForSEO rank, 0 to 100, estimate. example.com: 21.
 
 | Query | Domain position | Domain URL | Features | Top 3 | Page-one sites within reach |
 | --- | --- | --- | --- | --- | --- |
-| widget calculator | #5 (page 1) | https://example.com/ |  | wiki.org (95), unknown site (unknown), unknown site (unknown) | 2 of 5: small.net (4), edge.io (31) |
+| widget calculator | #5 (page 1) | https://example.com/ |  | wiki.org (95), unknown site (unknown), unknown site (unknown) | 2: small.net (4), edge.io (31) |
 
 ## widget calculator
 
@@ -19,4 +19,4 @@ Strength in brackets: DataForSEO rank, 0 to 100, estimate. example.com: 21.
 5. example.com (21) Ours
 6. edge.io (31) Edge
 7. over.io (32) Over
-12. tiny.dev (0) Page two
+9. tiny.dev (0) Page two

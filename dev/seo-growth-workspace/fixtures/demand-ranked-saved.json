@@ -42,13 +42,45 @@
         "ranked_serp_element": {
          "serp_item": {
           "rank_group": 4,
-          "relative_url": "/calc"
+          "relative_url": "/calc",
+          "url": "https://rival.io/calc"
          }
         }
        },
        {
         "keyword_data": {
          "keyword": "widgets calculator",
+         "keyword_info": {
+          "search_volume": 1300,
+          "cpc": null,
+          "competition_level": "LOW",
+          "monthly_searches": [
+           {
+            "year": 2026,
+            "month": 8,
+            "search_volume": 1300
+           }
+          ]
+         },
+         "keyword_properties": {
+          "keyword_difficulty": 0,
+          "core_keyword": "widget calculator"
+         },
+         "avg_backlinks_info": {
+          "referring_main_domains": 2.25
+         }
+        },
+        "ranked_serp_element": {
+         "serp_item": {
+          "rank_group": 4,
+          "relative_url": "/calc",
+          "url": "https://rival.io/calc"
+         }
+        }
+       },
+       {
+        "keyword_data": {
+         "keyword": "widget converter",
          "keyword_info": {
           "search_volume": 1300,
           "cpc": null,
@@ -70,8 +102,9 @@
         },
         "ranked_serp_element": {
          "serp_item": {
-          "rank_group": 4,
-          "relative_url": "/calc"
+          "rank_group": 31,
+          "relative_url": "/calc",
+          "url": "https://rival.io/calc"
          }
         }
        },
@@ -98,7 +131,8 @@
         "ranked_serp_element": {
          "serp_item": {
           "rank_group": 17,
-          "relative_url": "/maker"
+          "relative_url": "/maker",
+          "url": "https://rival.io/maker"
          }
         }
        }

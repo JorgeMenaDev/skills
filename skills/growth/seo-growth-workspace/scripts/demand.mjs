@@ -37,7 +37,7 @@ Search demand estimates from DataForSEO (Google Ads data, pay per request).
 --difficulty     Exact phrases (up to 700) with volume and difficulty (DataForSEO Labs).
 --ranked         One domain; returns up to 200 phrases it ranks for in this market, by volume,
                  with its position and page (DataForSEO Labs). Use it on the site and on rivals.
-                 Phrases sharing a page and a volume are close variants and print as one row.
+                 Phrases the provider treats as synonyms print as one row when the same page ranks.
 --max-difficulty With --suggest or --ranked: only phrases at or below this difficulty. Phrases
                  without a difficulty are left out.
 --location       DataForSEO location code: 2152 Chile, 2826 United Kingdom, 2840 United States,
@@ -89,6 +89,7 @@ function rowsOf(saved, task) {
       linkingSites: data.avg_backlinks_info?.referring_main_domains,
       position: found?.rank_group,
       page: found?.relative_url ?? found?.url,
+      variantOf: `${data.keyword_properties?.core_keyword ?? data.keyword} ${found?.url ?? found?.relative_url}`,
     };
   });
 }
@@ -123,12 +124,11 @@ export function render(saved) {
     .filter((row) => EXACT_MODES.has(saved.mode) || (row.search_volume ?? 0) >= minVolume)
     .sort((a, b) => (b.search_volume ?? -1) - (a.search_volume ?? -1) || String(a.keyword).localeCompare(String(b.keyword)));
   const variants = new Map();
-  const groupOf = (row) => `${row.page} ${row.search_volume}`;
-  if (ranked) for (const row of sorted) variants.set(groupOf(row), (variants.get(groupOf(row)) ?? 0) + 1);
+  if (ranked) for (const row of sorted) variants.set(row.variantOf, (variants.get(row.variantOf) ?? 0) + 1);
   for (const row of sorted) {
-    const count = ranked ? variants.get(groupOf(row)) : 1;
+    const count = ranked ? variants.get(row.variantOf) : 1;
     if (count === 0) continue;
-    if (ranked) variants.set(groupOf(row), 0);
+    if (ranked) variants.set(row.variantOf, 0);
     const volume = Number.isFinite(row.search_volume) ? row.search_volume.toLocaleString("en-US") : "below reported threshold";
     const cpc = Number.isFinite(row.cpc) ? row.cpc.toFixed(2) : "";
     const extra = [

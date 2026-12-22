@@ -102,7 +102,7 @@ function resultHost(result) {
 
 const isSite = (host) => /^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(host);
 
-// Scores for the sites in the saved results, or null when --strength was not used.
+// Scores for the sites in the saved results. A failure returns an error, so the paid live checks are still saved.
 async function fetchStrength(results, domain, auth) {
   const hosts = results.flatMap(({ response }) => (response.organic ?? []).map(resultHost));
   const targets = [...new Set([domain.replace(/^www\./, ""), ...hosts])].filter(isSite).slice(0, 1000);
@@ -110,10 +110,10 @@ async function fetchStrength(results, domain, auth) {
     method: "POST",
     headers: { authorization: auth, "content-type": "application/json" },
     body: JSON.stringify([{ targets, rank_scale: "one_hundred" }]),
-  });
+  }).catch((error) => ({ ok: false, status: error.message, json: async () => ({}) }));
   const payload = await response.json().catch(() => ({}));
   const task = payload.tasks?.[0];
-  if (!response.ok || task?.status_code !== 20000) return { error: task?.status_message ?? `HTTP ${response.status}`, cost: payload.cost ?? 0 };
+  if (!response.ok || task?.status_code !== 20000) return { error: task?.status_message ?? `request failed (${response.status})`, cost: payload.cost ?? 0 };
   return { scores: Object.fromEntries((task.result?.[0]?.items ?? []).map((item) => [item.target, item.rank])), cost: payload.cost ?? 0 };
 }
 
@@ -129,7 +129,7 @@ function toResults(items) {
   const out = { organic: [] };
   for (const item of items) {
     if (item.type === "organic") {
-      out.organic.push({ position: item.rank_group, link: item.url, title: item.title, displayedLink: item.breadcrumb });
+      out.organic.push({ position: item.rank_group, page: item.page, link: item.url, title: item.title, displayedLink: item.breadcrumb });
     } else if (item.type === "people_also_ask") {
       out.peopleAlsoAsk = (item.items ?? []).map((entry) => ({ question: entry.title }));
     } else if (FEATURE_TYPES[item.type]) {
@@ -155,9 +155,9 @@ export function render(saved) {
     const position = hit ? `#${hit.position} (page ${Math.ceil(hit.position / 10)})` : `not in first ${organic.length}`;
     const features = FEATURES.filter((feature) => response?.[feature]).join(", ");
     const top = organic.slice(0, 3).map((result) => scored(resultHost(result))).join(", ");
-    const pageOne = [...new Set(organic.filter((result) => result.position <= 10 && !matchesDomain(result, saved.domain || "-")).map(resultHost))];
+    const pageOne = [...new Set(organic.filter((result) => (result.page ? result.page === 1 : result.position <= 10) && !matchesDomain(result, saved.domain || "-")).map(resultHost))];
     const near = Number.isFinite(own) ? pageOne.filter((host) => scores[host] <= Math.max(own + NEAR, WEAK)) : null;
-    const nearCell = !scores ? "" : ` ${near ? `${near.length} of ${pageOne.length}${near.length > 0 ? `: ${near.map(scored).join(", ")}` : ""}` : "unknown"} |`;
+    const nearCell = !scores ? "" : ` ${near ? `${near.length}${near.length > 0 ? `: ${near.map(scored).join(", ")}` : ""}` : "unknown"} |`;
     out.push(`| ${q.replaceAll("|", "/")} | ${response?.error ? "lookup failed" : position} | ${hit && hostOf(hit.link) === "google.com" ? (hit.displayedLink ?? "") : (hit?.link ?? "")} | ${features} | ${top} |${nearCell}`);
   }
   out.push("");
