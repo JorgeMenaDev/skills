@@ -190,15 +190,17 @@ async function main() {
     return;
   }
 
+  const joined = process.argv.find((arg) => /^--[a-z-]+=/.test(arg));
+  if (joined) throw new Error(`Write ${joined.split("=")[0]} and its value with a space, not "=". Nothing was sent.`);
   const queriesFile = argValue("--queries-file");
   const fileQueries = queriesFile ? (await readFile(queriesFile, "utf-8")).split("\n").map((line) => line.trim()).filter(Boolean) : [];
   const queries = [...argValues("--q"), ...fileQueries];
   const gl = argValue("--gl") ?? "us";
   const hl = argValue("--hl") ?? "en";
-  const domain = argValue("--domain") ?? "";
+  const domain = (argValue("--domain") ?? "").toLowerCase();
   const num = Number(argValue("--num") ?? 10);
   const pages = Math.max(1, Number(argValue("--pages") ?? 1));
-  if (domain && !isSite(domain.toLowerCase())) throw new Error(`--domain takes a bare domain such as example.com, not "${domain}". Nothing was sent.`);
+  if (domain && !isSite(domain)) throw new Error(`--domain takes a bare domain such as example.com, not "${domain}". Nothing was sent.`);
   const strengthWanted = process.argv.includes("--strength");
   if (strengthWanted && !domain) throw new Error("--strength compares page one with --domain; pass both.");
   if (queries.length === 0) throw new Error(`At least one --q is required.\n\n${usage()}`);
