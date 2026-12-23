@@ -2,7 +2,7 @@
 
 ## 9.22.0
 
-- The evidence brief for a new page reads what already ranks, including transcripts of ranking videos, and its information gain must name a gap found there. Why: the brief asked for a page's unique contribution but never for a comparison with page one. The idea comes from an SEO post reviewed on 23 Dec 2026 that reports no results for it, so keep the rule only if it changes real briefs.
+- The evidence brief for a new or materially revised page reads what already ranks, including transcripts of ranking videos, and its information gain must name a gap found there. Corrections, required removals and queries with no readable results have their own route. Why: the brief asked for a page's unique contribution but never for a comparison with page one. The idea comes from an SEO post reviewed on 23 Dec 2026 that reports no results for it.
 
 ## 9.21.1
 
