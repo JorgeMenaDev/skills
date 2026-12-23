@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.22.0
+
+- The evidence brief for a new or materially revised page reads what already ranks, including transcripts of ranking videos, and its information gain must name a gap found there. Corrections, required removals and queries with no readable results have their own route. Why: the brief asked for a page's unique contribution but never for a comparison with page one. The idea comes from an SEO post reviewed on 23 Dec 2026 that reports no results for it.
+
 ## 9.21.1
 
 - `serp.mjs` refuses a `--domain` that is a full web address, before any paid request. Why: the 9.21.0 check found that `https://example.com/` ran the paid lookups and then reported the site as absent. It also refuses `--flag=value`, which it used to ignore, and matches a domain typed in capitals.
