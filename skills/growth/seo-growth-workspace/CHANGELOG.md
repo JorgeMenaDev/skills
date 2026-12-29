@@ -1,5 +1,9 @@
 # Changelog
 
+## 9.22.1
+
+- `gsc-fetch.mjs` and `review-data.mjs` repeat a Search Console query up to three times when Google answers 429 or a 5xx, waiting 1, 3 and 9 seconds. Other errors still stop at once. Why: on 29 Dec 2026 a single passing 500 dropped a whole site from the daily data pack, on the busiest search day of its year.
+
 ## 9.22.0
 
 - The evidence brief for a new or materially revised page reads what already ranks, including transcripts of ranking videos, and its information gain must name a gap found there. Corrections, required removals and queries with no readable results have their own route. Why: the brief asked for a page's unique contribution but never for a comparison with page one. The idea comes from an SEO post reviewed on 23 Dec 2026 that reports no results for it.
