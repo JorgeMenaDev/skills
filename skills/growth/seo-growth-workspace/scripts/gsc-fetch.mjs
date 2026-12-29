@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const PAGE_SIZE = 25000; // GSC searchAnalytics.query per-request maximum
 const DEFAULT_MAX_ROWS = 100000;
+const RETRY_WAITS_MS = [1000, 3000, 9000];
 export const DIMENSIONS = ["query", "page", "country", "device", "date", "searchAppearance"];
 const OPERATORS = ["equals", "notEquals", "contains", "notContains", "includingRegex", "excludingRegex"];
 
@@ -176,6 +177,17 @@ export function parseFilter(value) {
   return { dimension, operator, expression };
 }
 
+// Google answers a healthy read with a passing 429 or 5xx now and then. These queries only read, so repeating one is safe.
+async function fetchWithRetry(url, options) {
+  for (const wait of RETRY_WAITS_MS) {
+    const response = await fetch(url, options);
+    if (response.status !== 429 && response.status < 500) return response;
+    await response.body?.cancel();
+    await new Promise((resolve) => setTimeout(resolve, wait));
+  }
+  return fetch(url, options);
+}
+
 // Fetches every row for one request shape, paging with startRow.
 export async function queryAll({ site, startDate, endDate, dimensions = [], filters = [], dataState = "final", scope = "overall", token, maxRows = DEFAULT_MAX_ROWS }) {
   const endpoint = `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
@@ -189,7 +201,7 @@ export async function queryAll({ site, startDate, endDate, dimensions = [], filt
     const body = { startDate, endDate, dimensions, rowLimit, startRow, dataState };
     if (scope !== "overall") body.scope = scope;
     if (filters.length > 0) body.dimensionFilterGroups = [{ groupType: "and", filters }];
-    const response = await fetch(endpoint, {
+    const response = await fetchWithRetry(endpoint, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
       body: JSON.stringify(body),
